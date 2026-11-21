@@ -3,26 +3,17 @@ import { Home } from 'lucide-react';
 import HeaderSwitch from './HeaderSwitch';
 import WeatherProvider from './WeatherProvider';
 import SocialProvider from './SocialProvider';
+import CotacoesTicker from './CotacoesTicker';
 import { loadSocialLinks } from '@/lib/social-links';
 import { loadWeather } from '@/lib/weather';
-import { DARK, GREEN, terra } from '@/lib/terra';
-
-const ticker = terra.icm.slice(1).map((r) => ({ prov: r[0], milho: r[1] })).filter((r) => r.milho && r.milho !== '—');
+import { loadIcm } from '@/lib/icm';
+import { DARK, GREEN } from '@/lib/terra';
 
 export type Crumb = { label: string; href?: string };
 
-/** `trail`: caminho da página (páginas interiores). Sem `trail` (página inicial) a barra mostra as cotações do dia. */
+/** `trail`: caminho da página (páginas interiores). Sem `trail` (página inicial) a barra mostra as cotações do dia actualizadas do ICM. */
 export default async function SiteShell({ children, trail }: { children: React.ReactNode; trail?: Crumb[] }) {
-  const [weather, socialLinks] = await Promise.all([loadWeather(), loadSocialLinks()]);
-  // só cotações (milho por província); o câmbio tem o seu próprio bloco na barra lateral
-  const items = ticker.map((r) => ({ k: 'm' + r.prov, label: `Milho · ${r.prov}`, value: `${r.milho} MT/kg` }));
-  const Row = ({ dup = false }: { dup?: boolean }) => (
-    <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={dup}>
-      {items.map((r) => (
-        <span key={r.k} className="whitespace-nowrap"><b>{r.label}</b> {r.value}</span>
-      ))}
-    </div>
-  );
+  const [weather, socialLinks, icmData] = await Promise.all([loadWeather(), loadSocialLinks(), loadIcm()]);
   return (
     <WeatherProvider initial={weather}>
     <SocialProvider links={socialLinks}>
@@ -42,7 +33,11 @@ export default async function SiteShell({ children, trail }: { children: React.R
                 <svg viewBox="11 2 46 48" className="h-5 w-5 sm:h-7 sm:w-7" aria-hidden><path fillRule="evenodd" d="M18 16H35C43 16 49 20.5 49 28C49 33.5 45.8 37.2 41 38.8L50 48H40L32 40H26V48H18ZM26 23V33H34.5C38 33 40.5 31.4 40.5 28C40.5 24.7 38 23 34.5 23Z" fill="#fff" /><path d="M44 15C44 8 48 4 55 4C55 11 51 15 44 15Z" fill="#bef264" /></svg>
               </span>
             )}
-            {!trail && <b className="flex items-center px-2 text-[9px] uppercase tracking-wide sm:px-4 sm:text-[11px]">Cotações do dia</b>}
+            {!trail && (
+              <Link href="/cotacoes" title="Ver cotações do ICM" className="flex items-center px-2 text-[9px] uppercase tracking-wide transition-opacity hover:opacity-90 sm:px-4 sm:text-[11px]">
+                <b>Cotações do dia</b>
+              </Link>
+            )}
           </div>
           {trail ? (
             <nav aria-label="Caminho" className="flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap px-4 py-2.5 text-xs text-neutral-600">
@@ -54,9 +49,7 @@ export default async function SiteShell({ children, trail }: { children: React.R
               ))}
             </nav>
           ) : (
-            <div className="terra-marquee-wrap flex min-w-0 flex-1 items-center overflow-hidden py-2.5">
-              <div className="terra-marquee"><Row /><Row dup /></div>
-            </div>
+            <CotacoesTicker initial={icmData.ticker} />
           )}
         </div>
         {children}

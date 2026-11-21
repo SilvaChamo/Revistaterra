@@ -1,7 +1,8 @@
 import SiteShell from '@/components/Terra/SiteShell';
 import Sidebar from '@/components/Terra/Sidebar';
 import { PageTitle } from '@/components/Terra/Bits';
-import { GREEN, terra } from '@/lib/terra';
+import { GREEN } from '@/lib/terra';
+import { loadIcm } from '@/lib/icm';
 
 export const metadata = { title: 'Cotações — Revista Terra', robots: { index: false, follow: false } };
 
@@ -12,8 +13,9 @@ const regions = [
   { name: 'Região Sul', items: ['Inhambane', 'Gaza', 'Maputo'] },
 ];
 
-export default function Cotacoes() {
-  const [head, ...rows] = terra.icm;
+export default async function Cotacoes() {
+  const icmData = await loadIcm();
+  const [head, ...rows] = icmData.table;
   const milho = rows.filter((r) => r[1] && r[1] !== '—').map((r) => ({ prov: r[0], v: num(r[1]), branco: ['Inhambane', 'Maputo'].includes(r[0]) })).sort((a, b) => a.v - b.v);
   const max = Math.max(...milho.map((m) => m.v));
   return (
