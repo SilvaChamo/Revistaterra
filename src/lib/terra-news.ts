@@ -11,7 +11,7 @@ const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julh
 
 export type TerraPost = {
   id: string; slug: string; title: string; summary: string; content: string;
-  category: string; image_url: string | null; date: string; featured: boolean; author_name: string;
+  category: string; image_url: string | null; date: string; featured: boolean; author_name: string; image_caption?: string;
 };
 
 export const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -96,8 +96,9 @@ export async function loadPost(slug: string) {
   if (!url || !key) return post;
   try {
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data } = await db.from('news').select('content').eq('site_id', SITE_ID).eq('slug', slug).eq('status', 'published').maybeSingle();
-    return data?.content ? { ...post, content: data.content as string } : post;
+    const { data } = await db.from('news').select('*').eq('site_id', SITE_ID).eq('slug', slug).eq('status', 'published').maybeSingle();
+    if (!data) return post;
+    return { ...post, content: (data.content as string) || post.content, image_caption: (data.image_caption as string) || '' };
   } catch {
     return post;
   }

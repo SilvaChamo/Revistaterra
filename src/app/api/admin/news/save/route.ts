@@ -42,7 +42,7 @@ const NOT_OPINION_MSG = 'Só colunistas escrevem artigos de Opinião. Escolha ou
 const opinionIn = (c: unknown, cs: unknown) => [c, ...(Array.isArray(cs) ? cs : [])].some(isOpinion);
 
 /** Só estes campos vêm do formulário; o resto (site_id, autor, views, datas…) é decidido no servidor. */
-const WRITABLE_FIELDS = ['title', 'slug', 'content', 'summary', 'category', 'categories', 'image_url', 'date'] as const;
+const WRITABLE_FIELDS = ['title', 'slug', 'content', 'summary', 'category', 'categories', 'image_url', 'image_caption', 'date'] as const;
 
 const COLUMN_HELP =
   'Algumas colunas ainda não existem na tabela news (ver sql/colunas-noticias.sql); a notícia foi guardada sem: ';
@@ -122,6 +122,7 @@ export async function POST(request: Request) {
     if (textError) return NextResponse.json({ error: textError }, { status: 400 });
     // O editor grava os espaços como &nbsp;, o que impede o texto de quebrar linha na leitura.
     if (typeof payload.content === 'string') payload.content = normalizeSpaces(payload.content);
+    if (payload.image_caption !== undefined) payload.image_caption = String(payload.image_caption ?? '').trim().slice(0, 300);
     payload.site_id = SITE_ID;
     if (canPublish) {
       if (data.featured !== undefined) payload.featured = !!data.featured;
@@ -168,13 +169,8 @@ export async function POST(request: Request) {
       if (canPublish) {
         if (['trash', 'archived', 'draft'].includes(String(current?.status ?? '').toLowerCase())) delete updatePayload.status;
       }
-      if (finalAuthorName) {
-        updatePayload.author_name = finalAuthorName;
-      }
-      if (finalAuthorId) {
-        updatePayload.author_id = finalAuthorId;
-      }
-      
+      // O autor é quem criou a notícia: editar nunca muda a assinatura (author_name e author_id não se tocam).
+
       const { data: updateData, error, warning } = await saveWithColumnFallback(
         (body) => supabaseAdmin.from('news').update(body).eq('id', id).eq('site_id', SITE_ID).select(),
         updatePayload,

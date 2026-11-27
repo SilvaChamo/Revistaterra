@@ -129,6 +129,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     categories: ['agricultura'] as string[],
     featured: false,
     image_url: '',
+    image_caption: '',
     date: new Date().toISOString()
   });
 
@@ -178,7 +179,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     let next: Record<string, unknown> = {};
     if (initialData) {
       const list = Array.isArray(initialData.categories) && initialData.categories.length ? initialData.categories : [initialData.category || 'agricultura'];
-      next = { ...initialData, categories: list, image_url: initialData.image_url ?? '', summary: initialData.summary ?? '', content: initialData.content ?? '' };
+      next = { ...initialData, categories: list, image_url: initialData.image_url ?? '', image_caption: initialData.image_caption ?? '', summary: initialData.summary ?? '', content: initialData.content ?? '' };
     }
     const d = readDraft();
     if (d?.formData) next = { ...next, ...d.formData };
@@ -561,6 +562,17 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
               {formData.image_url ? (
                 <div className="space-y-3">
                   <img src={formData.image_url} className="w-full h-auto border border-[#ccd0d4]" alt="" />
+                  <label className="block text-[12px] font-semibold text-[#50575e]">
+                    Legenda da foto
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      value={formData.image_caption}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, image_caption: e.target.value }))}
+                      placeholder="Escreva a legenda da foto…"
+                      className="mt-1 w-full rounded-[3px] border border-[#ccd0d4] p-2 text-[13px] font-normal text-[#2c3338]"
+                    />
+                  </label>
                   {imageStatus === 'uploading' && <p className="text-[12px] text-[#50575e]">A enviar para a biblioteca…</p>}
                   {imageStatus === 'failed' && <p className="text-[12px] text-[#d63638]">Não foi possível enviar esta foto para a biblioteca. Escolha-a de novo.</p>}
                   <button

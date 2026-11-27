@@ -34,7 +34,12 @@ export default async function Artigo({ params }: { params: Promise<{ slug: strin
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1fr_320px]">
         <main className="min-w-0">
           <article className="bg-white shadow-sm">
-            {post.image_url && <img src={post.image_url} alt="" className="h-[260px] w-full object-cover sm:h-[425px]" />}
+            {post.image_url && (
+              <figure>
+                <img src={post.image_url} alt={post.image_caption || ''} className="h-[260px] w-full object-cover sm:h-[425px]" />
+                {post.image_caption && <figcaption className="px-5 py-2 text-xs italic text-neutral-500 sm:px-8">{post.image_caption}</figcaption>}
+              </figure>
+            )}
             <div className="border-t-4 p-5 sm:p-8" style={{ borderColor: GREEN }}>
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/categoria/${slugify(cat)}`}><Tag>{cat}</Tag></Link>
@@ -48,6 +53,7 @@ export default async function Artigo({ params }: { params: Promise<{ slug: strin
               ) : (
                 <div className="terra-prose mt-6" dangerouslySetInnerHTML={{ __html: cleanContent(post.content) }} />
               )}
+              <p className="mt-6 text-right text-sm font-bold text-neutral-700">Por {post.author_name}</p>
               <ShareBar title={post.title} />
               <CommentsSection slug={post.slug} title={post.title} />
             </div>

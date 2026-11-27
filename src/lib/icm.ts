@@ -30,7 +30,7 @@ export const ICM_PROVINCES = [
 ];
 
 // No servidor, ICM_CACHE_FILE permite escolher um local que se mantenha entre actualizações do site.
-const CACHE_FILE = process.env.ICM_CACHE_FILE || path.join(process.cwd(), 'data', 'icm-cache.json');
+const CACHE_FILE = /*turbopackIgnore: true*/ process.env.ICM_CACHE_FILE || path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'icm-cache.json');
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hora
 const RETRY_MS = 5 * 60 * 1000; // depois de uma falha total
 const FIRST_WAIT_MS = 2500; // espera máxima, só no primeiro pedido e sem preços guardados
