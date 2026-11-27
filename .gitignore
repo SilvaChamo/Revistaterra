@@ -55,3 +55,6 @@ next-env.d.ts
 /PLANO_IMPLEMENTACAO.md
 /topo.png
 .DS_Store
+
+# Mapa de migração WordPress (tem URLs internas, não publicar)
+scripts/migracao-wordpress-mapa.json
