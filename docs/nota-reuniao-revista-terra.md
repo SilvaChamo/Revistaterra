@@ -8,7 +8,7 @@ Tudo o que não está nesta lista já está feito e a funcionar em teste: newsle
 |---|---|---|
 | Remetente da newsletter | `noreply@visualdesignmoz.com` (sem respostas) | A decidir (ponto 2) |
 | E-mail da redacção (Partilhado) | Não definido, a sincronização está desligada | A decidir (ponto 2) |
-| Domínio do site | Ainda não aponta para a Vercel | A decidir (ponto 1) |
+| Domínio do site | Ainda não aponta para o servidor da VisualDesign (Contabo) | A decidir (ponto 1) |
 | Antivírus dos anexos | Desligado, anexos ficam retidos | A decidir (ponto 3) |
 | Planos e preços | Valores de proposta, editáveis no painel | Aprovar valores finais (ponto 4) |
 
@@ -17,7 +17,7 @@ Tudo o que não está nesta lista já está feito e a funcionar em teste: newsle
 Perguntas para decidirem:
 
 - Qual é o domínio oficial do site: `revistaterraonline.com` ou `revistaterra.co.mz`? Hoje a página de contactos usa `revistaterra.co.mz` e o site antigo está em `revistaterraonline.com`.
-- Quem controla o DNS e pode apontá-lo para a Vercel?
+- Quem controla o DNS e pode apontá-lo para o servidor da VisualDesign (Contabo)?
 
 Precisamos de: acesso ao painel do DNS (ou que o responsável crie os registos que lhe indicarmos).
 

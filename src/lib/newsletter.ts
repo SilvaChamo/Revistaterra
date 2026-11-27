@@ -9,7 +9,7 @@ import { removeReads } from '@/lib/newsletter-reads';
 /**
  * Newsletter da Revista Terra. Subscritores: tabela `revistaterra_newsletter`. Fila: as notícias publicadas desde o último
  * envio. Estado do último envio num ficheiro pequeno no armazenamento. O envio automático é às 20h de Maputo
- * (cron em vercel.json: 18:00 UTC).
+ * (cron no servidor da VisualDesign: 18:00 UTC; ver docs/agendamentos.md).
  */
 const SITE_URL = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://revistaterraonline.com').replace(/\/$/, '');
 const BUCKET = () => process.env.NEXT_PUBLIC_STORAGE_BUCKET || process.env.STORAGE_BUCKET || 'revistaterra-media';

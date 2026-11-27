@@ -12,7 +12,7 @@ const hasAny = (...names: string[]) => names.some((n) => Boolean(process.env[n])
 const smtp = (): ConfigItem[] =>
   has('SMTP_HOST', 'SMTP_USER', 'SMTP_PASS') ? [] : [{ vars: ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'], text: 'Servidor de e-mail (SMTP) por ligar: sem ele não seguem e-mails.' }];
 const cron = (para: string): ConfigItem[] => (has('CRON_SECRET') ? [] : [{ vars: ['CRON_SECRET'], text: `Chave das tarefas automáticas em falta: ${para}.` }]);
-// O endereço público já está definido em produção (Vercel); só interessa avisar lá, não no ambiente local de desenvolvimento.
+// O endereço público já está definido em produção (servidor da VisualDesign); só interessa avisar lá, não no ambiente local de desenvolvimento.
 const siteUrl = (para: string): ConfigItem[] => (process.env.NODE_ENV !== 'production' || has('NEXT_PUBLIC_SITE_URL') ? [] : [{ vars: ['NEXT_PUBLIC_SITE_URL'], text: `Endereço público do site por definir: ${para}.` }]);
 
 /** O que falta configurar em cada área do painel. Lista vazia = tudo a funcionar. */
