@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { DARK, GREEN } from '@/lib/terra';
 import type { Columnist } from '@/lib/columnists';
@@ -50,6 +50,8 @@ export default function Columnists({
   const [idx, setIdx] = useState(0);
   const [vis, setVis] = useState(2);
   const [paused, setPaused] = useState(false);
+  const [anim, setAnim] = useState(true);
+  const back = useRef(false);
 
   useEffect(() => {
     const updateVis = () => {
@@ -63,23 +65,37 @@ export default function Columnists({
   }, []);
 
   const n = items.length;
-  const maxIdx = Math.max(0, n - vis);
+  const loop = n > vis;
+  // Cópias dos primeiros cartões no fim, para o loop nunca "rebobinar".
+  const list = loop ? [...items, ...items.slice(0, vis)] : items;
+
+  useEffect(() => { setAnim(false); setIdx(0); }, [vis, n]);
+
+  // Depois de um salto sem animação, a animação volta logo a seguir.
+  useEffect(() => {
+    if (anim) return;
+    const t = setTimeout(() => {
+      setAnim(true);
+      if (back.current) { back.current = false; setIdx(n - 1); }
+    }, 60);
+    return () => clearTimeout(t);
+  }, [anim, n]);
 
   const go = (d: number) => {
-    if (n <= vis) return;
-    setIdx((curr) => {
-      const next = curr + d;
-      if (next < 0) return maxIdx;
-      if (next > maxIdx) return 0;
-      return next;
-    });
+    if (!loop) return;
+    if (d > 0) { setAnim(true); setIdx((c) => c + 1); return; }
+    if (idx === 0) { back.current = true; setAnim(false); setIdx(n); return; }
+    setAnim(true); setIdx((c) => c - 1);
   };
 
+  // Ao chegar às cópias, volta ao início real sem animação (ninguém nota).
+  const onEnd = () => { if (idx >= n && loop) { setAnim(false); setIdx(idx - n); } };
+
   useEffect(() => {
-    if (paused || n <= vis) return;
-    const t = setInterval(() => go(1), 6000);
+    if (paused || !loop) return;
+    const t = setInterval(() => { setAnim(true); setIdx((c) => c + 1); }, 6000);
     return () => clearInterval(t);
-  }, [paused, n, vis, maxIdx]);
+  }, [paused, loop]);
 
   return (
     <section className="mt-8" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
@@ -103,16 +119,17 @@ export default function Columnists({
       {/* Carrossel em 2 colunas */}
       <div className="overflow-hidden pt-12">
         <div
-          className="flex transition-transform duration-500 ease-in-out"
+          className={`flex ${anim ? 'transition-transform duration-500 ease-in-out' : ''}`}
+          onTransitionEnd={onEnd}
           style={{
             transform: `translateX(-${(idx * 100) / vis}%)`,
           }}
         >
-          {items.map(({ columnist: c, post }, i) => {
+          {list.map(({ columnist: c, post }, i) => {
             const postHref = post.href ?? `/noticias/${post.slug}`;
             return (
               <div
-                key={c.id || c.nome || i}
+                key={`${c.id || c.nome}-${i}`}
                 className="box-border shrink-0 px-2"
                 style={{ width: `${100 / vis}%` }}
               >
