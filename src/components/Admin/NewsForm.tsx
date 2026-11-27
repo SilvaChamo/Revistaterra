@@ -17,6 +17,8 @@ import {
   Eye,
   Calendar,
   ChevronUp,
+  ArrowUp,
+  ArrowDown,
   Share2
 } from 'lucide-react';
 
@@ -45,13 +47,21 @@ const catKey = (v: string) => {
 };
 
 /** Cabeçalho de um card da barra lateral: a seta recolhe/expande o conteúdo. */
-function CollapsibleHeader({ title, open, onToggle }: { title: string; open: boolean; onToggle: () => void }) {
+function CollapsibleHeader({ title, open, onToggle, onUp, onDown }: { title: string; open: boolean; onToggle: () => void; onUp?: () => void; onDown?: () => void }) {
   return (
     <div
       className={`p-2.5 bg-white flex justify-between items-center cursor-pointer ${open ? 'border-b border-[#ccd0d4]' : ''}`}
       onClick={onToggle}
     >
       <h2 className="font-semibold text-[14px] text-[#1d2327]">{title}</h2>
+      <div className="flex items-center gap-1">
+      {([['cima', onUp, ArrowUp], ['baixo', onDown, ArrowDown]] as const).map(([dir, move, Icon]) => (
+        <button key={dir} type="button" disabled={!move} title={'Mover para ' + dir} aria-label={'Mover ' + title + ' para ' + dir}
+          onClick={(e) => { e.stopPropagation(); move?.(); }}
+          className="p-0.5 text-gray-500 hover:text-[#1d2327] disabled:cursor-default disabled:opacity-30">
+          <Icon className="w-4 h-4" />
+        </button>
+      ))}
       <button
         type="button"
         aria-expanded={open}
@@ -64,9 +74,13 @@ function CollapsibleHeader({ title, open, onToggle }: { title: string; open: boo
       >
         <ChevronUp className={`w-4 h-4 transition-transform duration-200 ${open ? '' : 'rotate-180'}`} />
       </button>
+      </div>
     </div>
   );
 }
+
+const CARD_ORDER = ['publish', 'social', 'categories', 'image'];
+const CARD_ORDER_KEY = 'ec-news-card-order';
 
 type SocialNet = 'facebook' | 'reels' | 'instagram' | 'linkedin';
 type SocialInfo = { network: SocialNet; enabled: boolean; configured: boolean; shared: boolean };
@@ -269,6 +283,28 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
   }, [isEdit, newsId]);
   const toggleSocial = (n: SocialNet) => setSocialPick((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
 
+  // Posição dos cards da barra lateral: fica guardada neste navegador.
+  const [cardOrder, setCardOrder] = useState<string[]>(CARD_ORDER);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(CARD_ORDER_KEY) || '[]');
+      if (!Array.isArray(saved)) return;
+      const valid = CARD_ORDER.filter((c) => saved.includes(c)).sort((a, b) => saved.indexOf(a) - saved.indexOf(b));
+      setCardOrder([...valid, ...CARD_ORDER.filter((c) => !valid.includes(c))]);
+    } catch { /* sem armazenamento: fica a ordem normal */ }
+  }, []);
+  const visibleCards = cardOrder.filter((c) => (c === 'social' ? !!social : c === 'publish' || !isColumnist));
+  const moveCard = (key: string, step: -1 | 1) => {
+    const other = visibleCards[visibleCards.indexOf(key) + step];
+    if (!other) return undefined;
+    return () => {
+      const next = cardOrder.map((c) => (c === key ? other : c === other ? key : c));
+      setCardOrder(next);
+      try { localStorage.setItem(CARD_ORDER_KEY, JSON.stringify(next)); } catch { /* sem armazenamento */ }
+    };
+  };
+  const cardPosition = (key: string) => ({ order: cardOrder.indexOf(key) });
+
   // Várias categorias: a primeira escolhida é a principal (`category`); tem de sobrar pelo menos uma.
   const toggleCategory = (cat: string) => {
     const key = cat.toLowerCase();
@@ -393,11 +429,11 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
         </div>
 
         {/* Sidebar */}
-        <div className="w-full lg:w-[280px] space-y-5">
+        <div className="w-full lg:w-[280px] flex flex-col gap-5">
 
           {/* Publish Box */}
-          <div className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
-            <CollapsibleHeader title="Publicar" open={!collapsed.publish} onToggle={() => toggleCard('publish')} />
+          <div style={cardPosition('publish')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
+            <CollapsibleHeader title="Publicar" open={!collapsed.publish} onToggle={() => toggleCard('publish')} onUp={moveCard('publish', -1)} onDown={moveCard('publish', 1)} />
             {/* Recolhido, só fica o botão de guardar */}
             <div className={`p-3 bg-white ${collapsed.publish ? 'hidden' : ''}`}>
               <div className="flex gap-2 mb-4">
@@ -464,8 +500,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
 
           {/* Redes sociais: um só clique publica no site e nas redes marcadas */}
           {social && (
-            <div className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
-              <CollapsibleHeader title="Redes sociais" open={!collapsed.social} onToggle={() => toggleCard('social')} />
+            <div style={cardPosition('social')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
+              <CollapsibleHeader title="Redes sociais" open={!collapsed.social} onToggle={() => toggleCard('social')} onUp={moveCard('social', -1)} onDown={moveCard('social', 1)} />
               <div className={`p-3 space-y-2 text-[13px] ${collapsed.social ? 'hidden' : ''}`}>
                 {social.map((n) => {
                   const off = !n.configured || !n.enabled || n.shared;
@@ -496,8 +532,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
 
           {/* Categories Box (colunistas não a têm: escrevem só Opinião) */}
           {!isColumnist && (
-          <div className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
-            <CollapsibleHeader title="Categorias" open={!collapsed.categories} onToggle={() => toggleCard('categories')} />
+          <div style={cardPosition('categories')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
+            <CollapsibleHeader title="Categorias" open={!collapsed.categories} onToggle={() => toggleCard('categories')} onUp={moveCard('categories', -1)} onDown={moveCard('categories', 1)} />
 
             <div className={`p-0 text-[13px] ${collapsed.categories ? 'hidden' : ''}`}>
               <label className="flex items-start gap-2 border-b border-[#ccd0d4] bg-[#fcf9e8] p-3 cursor-pointer">
@@ -556,8 +592,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
 
           {/* Featured Image Box (colunistas não a têm) */}
           {!isColumnist && (
-          <div className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
-            <CollapsibleHeader title="Imagem de destaque" open={!collapsed.image} onToggle={() => toggleCard('image')} />
+          <div style={cardPosition('image')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
+            <CollapsibleHeader title="Imagem de destaque" open={!collapsed.image} onToggle={() => toggleCard('image')} onUp={moveCard('image', -1)} onDown={moveCard('image', 1)} />
             <div className={`p-3 ${collapsed.image ? 'hidden' : ''}`}>
               {formData.image_url ? (
                 <div className="space-y-3">
