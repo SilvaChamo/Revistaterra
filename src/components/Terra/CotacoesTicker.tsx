@@ -8,8 +8,8 @@ export default function CotacoesTicker({ initial }: { initial: IcmTickerItem[] }
   const [pulsing, setPulsing] = useState(false);
 
   useEffect(() => {
-    // Consulta em segundo plano a cada 15 minutos para actualizar se o ICM mudar
-    const interval = setInterval(async () => {
+    // Consulta em segundo plano pouco depois de abrir e a cada 15 minutos
+    const actualizar = async () => {
       try {
         const res = await fetch('/api/cotacoes');
         if (!res.ok) return;
@@ -25,9 +25,14 @@ export default function CotacoesTicker({ initial }: { initial: IcmTickerItem[] }
       } catch {
         // Falha de rede silenciosa; mantém os valores actuais
       }
-    }, 15 * 60 * 1000);
+    };
+    const primeira = setTimeout(actualizar, 30 * 1000);
+    const interval = setInterval(actualizar, 15 * 60 * 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(primeira);
+      clearInterval(interval);
+    };
   }, [items]);
 
   const Row = ({ dup = false }: { dup?: boolean }) => (

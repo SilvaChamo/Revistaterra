@@ -6,6 +6,10 @@ import { loadIcm } from '@/lib/icm';
 
 export const metadata = { title: 'Cotações — Revista Terra', robots: { index: false, follow: false } };
 
+export const dynamic = 'force-dynamic';
+
+const quando = (iso: string) => new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Maputo' }).format(new Date(iso));
+
 const num = (s: string) => parseFloat(s.replace(',', '.'));
 const regions = [
   { name: 'Região Norte', items: ['Niassa', 'Cabo Delgado', 'Nampula'] },
@@ -17,6 +21,11 @@ export default async function Cotacoes() {
   const icmData = await loadIcm();
   const [head, ...rows] = icmData.table;
   const milho = rows.filter((r) => r[1] && r[1] !== '—').map((r) => ({ prov: r[0], v: num(r[1]), branco: ['Inhambane', 'Maputo'].includes(r[0]) })).sort((a, b) => a.v - b.v);
+  const actualidade = !icmData.updatedAt
+    ? 'Preços guardados: a data de consulta de todos os valores não está confirmada.'
+    : icmData.partial
+      ? `A última tentativa não renovou todos os preços. A consulta mais antiga nesta tabela é de ${quando(icmData.updatedAt)} (hora de Maputo).`
+      : `Consultado no ICM em ${quando(icmData.updatedAt)} (hora de Maputo).`;
   const max = Math.max(...milho.map((m) => m.v));
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Cotações' }]}>
@@ -26,6 +35,7 @@ export default async function Cotacoes() {
           <div className="bg-white p-5 shadow-sm">
             <h2 className="mb-1 text-[15px] font-bold uppercase" style={{ color: GREEN }}>Cereais — médias provinciais</h2>
             <p className="mb-3 text-xs text-neutral-500">Valores em meticais por quilograma. — significa média indisponível. Deslize a tabela para os lados.</p>
+            <p className="mb-3 text-xs text-neutral-500">{actualidade}</p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <thead><tr className="text-left text-white" style={{ background: GREEN }}>{head.map((h) => <th key={h} className="px-3 py-2 text-xs font-bold uppercase">{h}</th>)}</tr></thead>

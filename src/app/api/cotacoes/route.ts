@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     const data = await loadIcm(force);
     return NextResponse.json(data, {
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
       },
     });
   } catch {

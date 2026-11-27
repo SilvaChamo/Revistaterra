@@ -7,7 +7,12 @@ export type IcmTickerItem = { k: string; label: string; value: string };
 export type IcmData = {
   ticker: IcmTickerItem[];
   table: string[][];
-  updatedAt: string;
+  /** Consulta com sucesso mais antiga entre os valores mostrados; null se alguma data não for conhecida. */
+  updatedAt: string | null;
+  /** Data da última consulta com sucesso de cada província. */
+  provinceDates: Record<string, string>;
+  /** A última consulta não renovou todas as províncias. */
+  partial: boolean;
   source: 'live' | 'cache' | 'fallback';
 };
 
@@ -24,10 +29,13 @@ export const ICM_PROVINCES = [
   { name: 'Maputo', defaultTableId: 7354, pageUrl: 'https://icm.gov.mz/maputo/' },
 ];
 
-const CACHE_FILE = path.join(process.cwd(), 'data', 'icm-cache.json');
+// No servidor, ICM_CACHE_FILE permite escolher um local que se mantenha entre actualizações do site.
+const CACHE_FILE = process.env.ICM_CACHE_FILE || path.join(process.cwd(), 'data', 'icm-cache.json');
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hora
+const RETRY_MS = 5 * 60 * 1000; // depois de uma falha total
+const FIRST_WAIT_MS = 2500; // espera máxima, só no primeiro pedido e sem preços guardados
 
-let memoryCache: { data: IcmData; timestamp: number } | null = null;
+let memoryCache: { data: IcmData; nextAt: number } | null = null;
 let activeFetchPromise: Promise<IcmData> | null = null;
 
 function cleanNum(val: unknown): number | null {
@@ -125,6 +133,11 @@ async function fetchSingleProvince(p: (typeof ICM_PROVINCES)[number]) {
   const mapiraVal = mediaRow ? getCol(mediaRow, mapiraKeys) : calcAvg(mapiraKeys);
   const mexoeiraVal = mediaRow ? getCol(mediaRow, mexoeiraKeys) : calcAvg(mexoeiraKeys);
 
+  // Resposta sem nenhum preço reconhecido conta como falha: não apaga os valores guardados.
+  if ([milhoVal, arrozVal, arrozCascaVal, mapiraVal, mexoeiraVal].every((v) => v === null)) {
+    throw new Error(`No prices for ${p.name}`);
+  }
+
   return {
     prov: p.name,
     milho: formatPrice(milhoVal),
@@ -148,9 +161,16 @@ function buildFallback(): IcmData {
   return {
     ticker,
     table,
-    updatedAt: new Date().toISOString(),
+    updatedAt: null,
+    provinceDates: {},
+    partial: false,
     source: 'fallback',
   };
+}
+
+function oldestDate(dates: Record<string, string>): string | null {
+  const all = ICM_PROVINCES.map((p) => dates[p.name]);
+  return all.every(Boolean) ? all.sort()[0] : null;
 }
 
 /** Tenta ler cache do ficheiro em disco */
@@ -160,7 +180,9 @@ function readDiskCache(): IcmData | null {
       const content = fs.readFileSync(CACHE_FILE, 'utf-8');
       const parsed = JSON.parse(content);
       if (parsed?.table && parsed?.ticker) {
-        return parsed as IcmData;
+        // Ficheiros do formato antigo não têm datas fiáveis: ficam sem data confirmada.
+        const dates: Record<string, string> = parsed.provinceDates || {};
+        return { ...parsed, provinceDates: dates, updatedAt: oldestDate(dates), partial: !!parsed.partial, source: 'cache' } as IcmData;
       }
     }
   } catch {
@@ -174,15 +196,19 @@ function writeDiskCache(data: IcmData) {
   try {
     const dir = path.dirname(CACHE_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch {
-    /* falha silenciosa ao escrever cache de ficheiro */
+    // Grava primeiro num ficheiro temporário, para nunca deixar o principal a meio.
+    const tmp = `${CACHE_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8');
+    fs.renameSync(tmp, CACHE_FILE);
+  } catch (err) {
+    console.error('[ICM] Não foi possível guardar os preços:', err instanceof Error ? err.message : err);
   }
 }
 
 /** Executa a busca das 10 províncias em lotes com concorrência suave para evitar bloqueios do WordPress */
-async function fetchFromIcm(): Promise<IcmData> {
-  const fallback = readDiskCache() || buildFallback();
+async function fetchFromIcm(fallback: IcmData): Promise<IcmData> {
+  const provinceDates = { ...fallback.provinceDates };
+  let successes = 0;
   const fallbackMap = new Map(fallback.table.slice(1).map((r) => [r[0], r]));
 
   type ProvinceResult = Awaited<ReturnType<typeof fetchSingleProvince>>;
@@ -197,6 +223,8 @@ async function fetchFromIcm(): Promise<IcmData> {
       const provName = chunk[j].name;
       if (res.status === 'fulfilled') {
         collected.push(res.value);
+        provinceDates[provName] = new Date().toISOString();
+        successes++;
       } else {
         // Fallback para esta província específica se falhou
         const prev = fallbackMap.get(provName);
@@ -217,7 +245,9 @@ async function fetchFromIcm(): Promise<IcmData> {
     }
   }
 
-  // Se pelo menos uma província foi obtida com sucesso
+  // Falha total: não se grava nada nem se muda a data.
+  if (successes === 0) throw new Error('nenhuma província respondeu');
+
   const head = ['Província', 'Milho', 'Arroz', 'Arroz em casca', 'Mapira', 'Mexoeira'];
   const tableRows = collected.map((c) => [c.prov, c.milho, c.arroz, c.arrozCasca, c.mapira, c.mexoeira]);
   const table = [head, ...tableRows];
@@ -233,54 +263,49 @@ async function fetchFromIcm(): Promise<IcmData> {
   const data: IcmData = {
     ticker,
     table,
-    updatedAt: new Date().toISOString(),
+    updatedAt: oldestDate(provinceDates),
+    provinceDates,
+    partial: successes < ICM_PROVINCES.length,
     source: 'live',
   };
 
   writeDiskCache(data);
-  memoryCache = { data, timestamp: Date.now() };
+  memoryCache = { data, nextAt: Date.now() + CACHE_TTL_MS };
   return data;
 }
 
 /**
  * Cotações oficiais do Instituto de Cereais de Moçambique (ICM).
- * Obtém os preços reais por província via API de tabelas do ICM,
- * com renovação automática, cache em disco e protecção contra falhas de rede.
+ * Responde logo com os preços guardados e renova-os em segundo plano, para o ICM não atrasar as páginas.
  */
 export async function loadIcm(force = false): Promise<IcmData> {
-  const now = Date.now();
+  const first = !memoryCache;
+  const cache = (memoryCache ??= { data: readDiskCache() || buildFallback(), nextAt: 0 });
 
-  // 1. Verificar cache em memória se ainda fresca
-  if (!force && memoryCache && now - memoryCache.timestamp < CACHE_TTL_MS) {
-    return memoryCache.data;
+  if (!activeFetchPromise && (force || Date.now() >= cache.nextAt)) {
+    const previous = cache.data;
+    activeFetchPromise = fetchFromIcm(previous)
+      .catch((err) => {
+        console.error('[ICM] Erro ao actualizar cotações:', err?.message || err);
+        const data: IcmData = { ...previous, partial: previous.updatedAt !== null, source: previous.source === 'fallback' ? 'fallback' : 'cache' };
+        memoryCache = { data, nextAt: Date.now() + RETRY_MS };
+        return data;
+      })
+      .finally(() => {
+        activeFetchPromise = null;
+      });
   }
 
-  // 2. Se já houver um pedido activo em curso, aguardar por ele para não duplicar requisições
   if (activeFetchPromise) {
-    return activeFetchPromise;
+    if (force) return activeFetchPromise;
+    if (first && cache.data.source === 'fallback') {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<IcmData>((resolve) => {
+        timer = setTimeout(() => resolve(cache.data), FIRST_WAIT_MS);
+      });
+      return Promise.race([activeFetchPromise, limit]).finally(() => clearTimeout(timer));
+    }
   }
 
-  // 3. Tentar carregar de cache de disco primeiro se memória vazia
-  const disk = readDiskCache();
-  if (disk && !memoryCache) {
-    memoryCache = { data: disk, timestamp: now };
-  }
-
-  // 4. Iniciar busca aos servidores do ICM
-  activeFetchPromise = fetchFromIcm()
-    .catch((err) => {
-      console.error('[ICM] Erro ao actualizar cotações:', err?.message || err);
-      return disk || buildFallback();
-    })
-    .finally(() => {
-      activeFetchPromise = null;
-    });
-
-  // Se já temos cache em disco/memória, podemos retornar imediatamente se não for force,
-  // enquanto a promessa actualiza em background (ISR pattern)
-  if (!force && disk) {
-    return disk;
-  }
-
-  return activeFetchPromise;
+  return (memoryCache ?? cache).data;
 }
