@@ -12,7 +12,7 @@ export default async function Podcasts() {
   const videos = await loadVideos();
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Podcasts' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="Mais Agro" title="Podcasts" lead="Conversas e programas da Revista Terra para ouvir e ver quando quiser." />
           <div className="grid gap-4 md:grid-cols-2">

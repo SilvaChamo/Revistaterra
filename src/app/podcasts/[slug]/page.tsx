@@ -26,7 +26,7 @@ export default async function Podcast({ params }: { params: Promise<{ slug: stri
   const meta = ['Por Revista Terra', p.episode, p.duration].filter(Boolean).join(' · ');
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Podcasts', href: '/podcasts' }, { label: p.title }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0">
           <article className="overflow-hidden bg-white shadow-sm max-sm:-mx-3">
             {/* um só card: a capa ocupa toda a altura do card, sem margens (a toda a largura no telemóvel); por baixo do episódio, o leitor */}

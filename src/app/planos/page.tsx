@@ -31,7 +31,7 @@ export default async function Planos() {
   ];
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Planos' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="Notícias exclusivas" title="Escolha como quer ler a Revista Terra" lead="Uma parte do conteúdo continua aberta a todos. Quem assina recebe as notícias exclusivas, as análises e a revista digital completa." />
           <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>

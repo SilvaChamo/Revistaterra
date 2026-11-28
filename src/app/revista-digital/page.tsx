@@ -12,7 +12,7 @@ export default function RevistaDigital() {
   const eds = terra.editions.filter((e) => e.image && e.image !== cur?.image);
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Revista Digital' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="Revista Digital" title="Todas as edições da Revista Terra" lead="Leia ou descarregue as edições mensais em PDF, nos formatos digital e impresso." />
           {cur && (

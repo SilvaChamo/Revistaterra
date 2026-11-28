@@ -31,7 +31,7 @@ export default async function Cambio() {
       {/* linhas bem visíveis, de lado a lado, com o fundo a alternar entre verde suave e branco */}
       <ul className="border-t border-neutral-300">
         {linhas.map((l) => (
-          <li key={l.code} className="flex items-center gap-3 border-b border-neutral-300 px-5 py-2.5 odd:bg-[#f4f9f6]">
+          <li key={l.code} className="flex items-center gap-3 border-b border-neutral-300 px-5 py-2.5 lg:px-3 min-[1160px]:px-5 odd:bg-[#f4f9f6]">
             <span className="text-2xl leading-none" aria-hidden>{l.bandeira}</span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold leading-tight sm:whitespace-nowrap">{l.nome}</div>

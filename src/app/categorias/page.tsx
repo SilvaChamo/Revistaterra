@@ -12,7 +12,7 @@ export default async function Categorias() {
   const cats = await loadCategories();
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Categorias' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="Notícias" title="Categorias" />
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

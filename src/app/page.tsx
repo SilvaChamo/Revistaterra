@@ -152,12 +152,12 @@ export default async function Home() {
   return (
     <SiteShell>
       {layout.top.length > 0 && <div className="mb-5">{zone(layout.top)}</div>}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0">{zone(layout.main.slice(0, mainCut))}</main>
         <Sidebar only={layout.side.slice(0, sideCut)} ads={ads} />
       </div>
       {lower && (
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1fr_320px]">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
           <main className="min-w-0">{zone(layout.main.slice(mainCut))}</main>
           <Sidebar only={layout.side.slice(sideCut)} ads={ads} />
         </div>

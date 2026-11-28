@@ -29,7 +29,7 @@ export default async function Cotacoes() {
   const max = Math.max(...milho.map((m) => m.v));
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Cotações' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="ICM" title="Cotações ICM" lead="Preços médios de referência dos cereais e dos restantes produtos agrícolas nas dez províncias de Moçambique." />
           <div className="bg-white p-5 shadow-sm">

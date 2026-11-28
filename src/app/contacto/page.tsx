@@ -14,7 +14,7 @@ const canais = [
 export default function Contacto() {
   return (
     <SiteShell trail={[{ label: 'Início', href: '/' }, { label: 'Contacto' }]}>
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] min-[1160px]:grid-cols-[1fr_320px]">
         <main className="min-w-0 space-y-5">
           <PageTitle kicker="Contacto" title="Vamos conversar sobre o futuro do agro" lead="A Revista Terra está disponível para leitores, fontes, parceiros e organizações do sector agrário e ambiental. Use este canal para sugestões editoriais, pedidos de correcção, publicidade, parcerias, eventos, formação ou informações sobre a revista." />
           <div className="grid gap-4 md:grid-cols-2">{canais.map(([t, d]) => <div key={t} className="bg-white p-6 shadow-sm"><h2 className="font-bold" style={{ color: GREEN }}>{t}</h2><p className="mt-2 text-sm leading-relaxed text-neutral-600">{d}</p></div>)}</div>
