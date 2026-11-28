@@ -275,6 +275,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
   const [extraCategories, setExtraCategories] = useState<string[]>([]);
   const [newCategory, setNewCategory] = useState('');
   const [categoryNote, setCategoryNote] = useState('');
+  const [addingCategory, setAddingCategory] = useState(false);
   useEffect(() => {
     fetch('/api/admin/news/categories', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
@@ -291,6 +292,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     if (!formData.categories.some((c) => catKey(c) === catKey(name))) toggleCategory(existing ?? name);
     setCategoryNote(existing ? `«${existing}» já existia: foi marcada.` : `«${name}» acrescentada e marcada. Fica a existir quando guardar a notícia.`);
     setNewCategory('');
+    setAddingCategory(false);
   };
 
   // Redes sociais: só quem pode publicar as vê. Por defeito vão marcadas as redes activas que ainda não receberam esta notícia.
@@ -603,21 +605,29 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                     </label>
                   ))}
                 </div>
-                <div className="mt-3 border-t border-[#f0f0f1] pt-3">
-                  <div className="flex gap-2">
+              </div>
+              {/* Nova categoria: só um texto no fim da lista; o campo aparece ao clicar. */}
+              <div className="border-t border-[#f0f0f1] px-3 py-2.5">
+                <button type="button" onClick={() => setAddingCategory((v) => !v)} aria-expanded={addingCategory} className="text-[12px] text-[#2271b1] underline underline-offset-2 hover:text-[#135e96]">
+                  Adicionar categoria
+                </button>
+                {addingCategory && (
+                  <div className="mt-2 flex items-center gap-1.5">
                     <input
                       type="text"
+                      autoFocus
+                      aria-label="Nova categoria"
                       value={newCategory}
                       onChange={(e) => { setNewCategory(e.target.value); setCategoryNote(''); }}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } if (e.key === 'Escape') setAddingCategory(false); }}
                       maxLength={40}
                       placeholder="Nova categoria"
-                      className="h-8 min-w-0 flex-1 border border-[#8c8f94] px-3 text-[13px] focus:border-[#047857] focus:outline-none"
+                      className="h-7 min-w-0 flex-1 border border-[#8c8f94] px-2 text-[12px] focus:border-[#047857] focus:outline-none"
                     />
-                    <button type="button" onClick={addCategory} disabled={!newCategory.trim()} className="h-8 shrink-0 border border-[#047857] px-3 text-[13px] font-medium text-[#047857] hover:bg-[#f0f7f4] disabled:opacity-50">+ Adicionar</button>
+                    <button type="button" onClick={addCategory} disabled={!newCategory.trim()} className="h-7 shrink-0 border border-[#ccd0d4] px-2.5 text-[12px] text-[#047857] hover:border-[#047857] disabled:opacity-50">Guardar</button>
                   </div>
-                  {categoryNote && <p className="mt-1.5 text-[12px] text-[#646970]">{categoryNote}</p>}
-                </div>
+                )}
+                {categoryNote && <p className="mt-1.5 text-[12px] text-[#646970]">{categoryNote}</p>}
               </div>
             </div>
           </div>
