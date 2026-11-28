@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
-import { SkeletonTableRow, SkeletonHeader } from '@/components/Admin/Skeleton';
+import { SkeletonTableRow } from '@/components/Admin/Skeleton';
 import Avatar from '@/components/Avatar';
 import ConfigNote from '@/components/Admin/ConfigNote';
 
@@ -247,23 +247,10 @@ export default function UsersAdminPage() {
         </table>
       </div>
 
-      {loading ? (
-        <>
-          <SkeletonHeader />
-          <div className="bg-white border border-[#ccd0d4] rounded-lg overflow-hidden">
-            <table className="w-full">
-              <tbody>
-                <SkeletonTableRow columns={6} />
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="mt-4 text-[13px] text-[#50575e]">
-            {filteredUsers.length} itens
-          </div>
-        </>
+      {!loading && (
+        <div className="mt-4 text-[13px] text-[#50575e]">
+          {filteredUsers.length} itens
+        </div>
       )}
     </div>
   );
