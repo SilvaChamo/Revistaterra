@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, CalendarClock, Facebook, Pencil, Plus, Save, Send, Trash2, X, Youtube } from 'lucide-react';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import { AD_SLOTS, BRAND, DARK, EMAIL_WIDTH, GREEN, LEAD_IMAGE_HEIGHT, LIME, longDate } from '@/lib/newsletter-brand';
@@ -102,6 +102,26 @@ function useAds(only?: string[]) {
   return { bySlot, prices: info?.prices ?? {} };
 }
 
+/** Título e descrição de um cartão: com o título numa só linha, a descrição ganha uma terceira. */
+function CardText({ post, link }: { post: Card; link: React.AnchorHTMLAttributes<HTMLAnchorElement> }) {
+  const title = useRef<HTMLAnchorElement>(null);
+  const [oneLine, setOneLine] = useState(false);
+  useEffect(() => {
+    const el = title.current;
+    if (!el) return;
+    // Volta a medir sempre que a largura muda e o título passa a ocupar outras linhas.
+    const watch = new ResizeObserver(() => setOneLine(el.offsetHeight < 1.5 * parseFloat(getComputedStyle(el).lineHeight)));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <>
+      <a ref={title} {...link} className="mb-1 mt-2 block text-[14px] font-bold leading-snug text-[#1d2327] transition-colors hover:text-[#047857] sm:line-clamp-2 sm:text-[20px]">{post.title}</a>
+      {post.excerpt && <div className={`${oneLine ? 'line-clamp-3' : 'line-clamp-2'} text-[10px] leading-[1.45] text-[#50575e] sm:text-[12px] sm:leading-[18px]`}>{post.excerpt}</div>}
+    </>
+  );
+}
+
 /** O e-mail como o subscritor o recebe (o mesmo desenho do e-mail real), com os botões para tirar ou mudar de lugar cada notícia. */
 export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { item: AgendaItem; editable: boolean; onRemove: (slug: string) => void; onMove: (slug: string, dir: -1 | 1) => void; onlyAds?: string[] }) {
   const [lead, ...rest] = item.posts;
@@ -129,7 +149,7 @@ export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { it
   );
   // A foto, o título e o botão levam à página da notícia no site (como no e-mail).
   const open = (slug: string) => ({ href: `/noticias/${slug}`, target: '_blank', rel: 'noopener noreferrer' });
-  const more = (slug: string) => <a {...open(slug)} className="mt-3 inline-block bg-[#047857] px-3 py-1.5 text-[11px] text-white transition-colors hover:bg-[#064E3B] sm:px-5 sm:py-2.5 sm:text-[13px]">Ler mais</a>;
+  const more = (slug: string) => <a {...open(slug)} className="mt-3 inline-block bg-[#047857] px-3 py-[5px] text-[11px] text-white transition-colors hover:bg-[#064E3B] sm:px-5 sm:py-[7px] sm:text-[13px]">Ler mais</a>;
 
   return (
     <div className="bg-[#f0f0f1]">
@@ -161,10 +181,10 @@ export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { it
       ) : (
         <div className="relative border border-[#e3e3e3] bg-white">
           {tools(lead.slug, 0)}
-          {lead.image && <a {...open(lead.slug)} className="block"><img src={lead.image} alt="" loading="lazy" className="block w-full object-cover" style={{ aspectRatio: `${EMAIL_WIDTH} / ${LEAD_IMAGE_HEIGHT}` }} /></a>}
+          {lead.image && <a {...open(lead.slug)} className="group block overflow-hidden"><img src={lead.image} alt="" loading="lazy" className="block w-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ aspectRatio: `${EMAIL_WIDTH} / ${LEAD_IMAGE_HEIGHT}` }} /></a>}
           <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-5">
             {tag(lead)}
-            <a {...open(lead.slug)} className="mb-1.5 mt-2 block text-[14px] font-bold leading-snug text-[#1d2327] transition-colors hover:text-[#047857] sm:mt-2.5 sm:text-[23px] sm:leading-tight">{lead.title}</a>
+            <a {...open(lead.slug)} className="mb-1.5 mt-2 block text-[16px] font-bold leading-snug text-[#1d2327] transition-colors hover:text-[#047857] sm:mt-2.5 sm:text-[26px] sm:leading-tight">{lead.title}</a>
             <div className="text-[10px] sm:text-[12px]" style={{ color: GREEN }}>{longDate(lead.date)}</div>
             {lead.excerpt && <div className="mt-2 text-[11px] leading-[1.45] text-[#50575e] sm:mt-2.5 sm:text-[14px] sm:leading-6">{lead.excerpt.slice(0, 280)}</div>}
             {more(lead.slug)}
@@ -176,17 +196,16 @@ export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { it
       {rest.map((p, k) => (
         <React.Fragment key={p.slug}>
         {k === mid && adRow('meio')}
-        <div className="relative grid overflow-hidden border border-[#e3e3e3] bg-white sm:grid-cols-[220px_1fr]">
+        <div className="relative grid overflow-hidden border border-[#e3e3e3] bg-white sm:h-[186px] sm:grid-cols-[220px_1fr]">
           {tools(p.slug, k + 1)}
           {/* A foto estica até à altura do card e encosta às margens, sem espaços à volta. */}
-          <a {...open(p.slug)} className="relative block h-44 bg-[#e5e7e9] sm:h-auto sm:min-h-[150px]">
-            {p.image && <img src={p.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+          <a {...open(p.slug)} className="group relative block h-44 overflow-hidden bg-[#e5e7e9] sm:h-auto">
+            {p.image && <img src={p.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
           </a>
           <div className="p-3 sm:p-4">
             {tag(p)}
-            <a {...open(p.slug)} className="mb-1 mt-2 block text-[13px] font-bold leading-snug text-[#1d2327] transition-colors hover:text-[#047857] sm:text-[18px]">{p.title}</a>
-            <div className="text-[9px] sm:text-[11px]" style={{ color: GREEN }}>{longDate(p.date)}</div>
-            {more(p.slug)}
+            <CardText post={p} link={open(p.slug)} />
+            <div className="mt-1.5 text-[9px] sm:text-[11px]" style={{ color: GREEN }}>{longDate(p.date)}</div>
           </div>
         </div>
         </React.Fragment>

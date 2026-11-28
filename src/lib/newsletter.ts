@@ -127,7 +127,7 @@ const abs = (url: string) => (!url ? '' : /^https?:\/\//.test(url) ? url : `${SI
 
 /**
  * O e-mail: cabeçalho da empresa (símbolo, morada e contactos), a primeira notícia em destaque (foto grande, título e
- * «Ler mais») e as restantes em cards (foto à esquerda, categoria, título e «Ler mais»), com as cores e a letra do site
+ * «Ler mais») e as restantes em cards (foto à esquerda, categoria, título, descrição em 2 linhas, ou 3 com título curto, e data), com as cores e a letra do site
  * da Revista Terra. Tabelas e estilos em linha, para funcionar nos programas de e-mail.
  */
 export function digestEmail(posts: Post[], email: string, ads: Record<string, Ad> = {}, sendId = '') {
@@ -141,7 +141,7 @@ export function digestEmail(posts: Post[], email: string, ads: Record<string, Ad
   // Etiqueta como a do site: verde-lima com letras verde escuro, e abre a página da categoria.
   const tag = (p: Post) =>
     `<a class="ec-c" href="${esc(`${SITE_URL()}/categoria/${p.categorySlug}`)}" style="display:inline-block;background:${LIME};color:${DARK};font-size:10px;line-height:1;font-weight:bold;padding:6px 9px;text-transform:uppercase;letter-spacing:.04em;text-decoration:none">${esc(p.category)}</a>`;
-  const more = (p: Post) => `<a class="ec-b" href="${esc(link(p))}" style="display:inline-block;background:${GREEN};color:#ffffff;font-size:13px;text-decoration:none;padding:10px 20px;margin-top:12px">Ler mais</a>`;
+  const more = (p: Post) => `<a class="ec-b" href="${esc(link(p))}" style="display:inline-block;background:${GREEN};color:#ffffff;font-size:13px;text-decoration:none;padding:7px 20px;margin-top:12px">Ler mais</a>`;
 
   // Publicidade: só aparece onde há anúncio; o clique passa pelo servidor para ser contado e segue para o anunciante.
   const adUrl = (ad: Ad) => `${SITE_URL()}/api/newsletter/ad/${ad.id}?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
@@ -163,7 +163,7 @@ export function digestEmail(posts: Post[], email: string, ads: Record<string, Ad
 ${lead.image ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="ec-leadimg" height="${LEAD_IMAGE_HEIGHT}" bgcolor="#e5e7e9" background="${esc(abs(lead.image))}" style="height:${LEAD_IMAGE_HEIGHT}px;padding:0;background-color:#e5e7e9;background-image:url('${esc(abs(lead.image))}');background-size:cover;background-position:center;line-height:0;font-size:0"><a href="${esc(link(lead))}" style="display:block;height:${LEAD_IMAGE_HEIGHT}px;line-height:${LEAD_IMAGE_HEIGHT}px;font-size:1px;text-decoration:none">&nbsp;</a></td></tr></table>` : ''}
 <div class="ec-pad" style="padding:20px 24px 24px">
 ${tag(lead)}
-<a class="ec-lt ec-t" href="${esc(link(lead))}" style="display:block;margin:10px 0 6px;font-size:23px;line-height:1.25;font-weight:bold;color:#1d2327;text-decoration:none">${esc(lead.title)}</a>
+<a class="ec-lt ec-t" href="${esc(link(lead))}" style="display:block;margin:10px 0 6px;font-size:26px;line-height:1.25;font-weight:bold;color:#1d2327;text-decoration:none">${esc(lead.title)}</a>
 <div style="font-size:12px;color:${GREEN}">${esc(longDate(lead.date))}</div>
 ${lead.excerpt ? `<div style="margin-top:10px;font-size:14px;line-height:1.6;color:#50575e">${esc(lead.excerpt.slice(0, 280))}</div>` : ''}
 ${more(lead)}
@@ -171,23 +171,30 @@ ${more(lead)}
     : '';
 
   const mid = Math.ceil(rest.length / 2); // o anúncio «no meio» fica depois da notícia em destaque e de metade dos cartões
+  // Título numa só linha: a descrição ganha uma terceira. shortcut: o e-mail não mede o texto, conta as letras (até 36 cabem numa linha no computador).
+  const excerpt = (p: Post) => {
+    const lines = p.title.length <= 36 ? 3 : 2;
+    const max = lines * 55;
+    const text = p.excerpt.length > max ? `${p.excerpt.slice(0, max).replace(/\s+\S*$/, '')}…` : p.excerpt;
+    return `<div style="font-size:12px;line-height:18px;max-height:${lines * 18}px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${lines};-webkit-box-orient:vertical;color:#50575e">${esc(text)}</div>`;
+  };
   const card = rest
     .map(
       (p) => `<tr><td style="padding:0 0 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e3e3e3"><tr>
-${p.image ? `<td class="ec-img" width="220" valign="top" background="${esc(abs(p.image))}" style="width:220px;padding:0;background-color:#e5e7e9;background-image:url('${esc(abs(p.image))}');background-size:cover;background-position:center"><a href="${esc(link(p))}" style="display:block;width:220px;max-width:100%;min-height:150px;font-size:1px;line-height:150px;text-decoration:none">&nbsp;</a></td>` : ''}
+${p.image ? `<td class="ec-img" width="220" valign="top" background="${esc(abs(p.image))}" style="width:220px;padding:0;background-color:#e5e7e9;background-image:url('${esc(abs(p.image))}');background-size:cover;background-position:center"><a href="${esc(link(p))}" style="display:block;width:220px;max-width:100%;height:186px;font-size:1px;line-height:186px;text-decoration:none">&nbsp;</a></td>` : ''}
 <td class="ec-txt" valign="top" style="padding:16px">
 ${tag(p)}
-<a class="ec-ct ec-t" href="${esc(link(p))}" style="display:block;margin:8px 0 4px;font-size:18px;line-height:1.3;font-weight:bold;color:#1d2327;text-decoration:none">${esc(p.title)}</a>
-<div style="font-size:11px;color:${GREEN}">${esc(longDate(p.date))}</div>
-${more(p)}
+<a class="ec-ct ec-t" href="${esc(link(p))}" style="display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:52px;margin:8px 0 4px;font-size:20px;line-height:1.3;font-weight:bold;color:#1d2327;text-decoration:none">${esc(p.title)}</a>
+${p.excerpt ? excerpt(p) : ''}
+<div style="margin-top:6px;font-size:11px;color:${GREEN}">${esc(longDate(p.date))}</div>
 </td></tr></table></td></tr>`,
     );
   const cardsBefore = card.slice(0, mid).join('\n');
   const cardsAfter = card.slice(mid).join('\n');
 
   const html = `<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>.ec-t:hover{color:${GREEN}!important}.ec-b:hover{background:${DARK}!important}.ec-c:hover{filter:brightness(1.1)}@media only screen and (max-width:700px){.ec-hd{display:block!important;width:auto!important}.ec-hd2{padding:0 10px 14px!important}.ec-hd3{display:none!important}.ec-ft{display:block!important;width:100%!important;padding:0 0 10px!important;text-align:left!important}.ec-fbtn{display:block!important;text-align:center!important}.ec-leadimg,.ec-leadimg a{height:190px!important;line-height:190px!important}.ec-img,.ec-txt{display:block!important;width:100%!important;box-sizing:border-box!important}.ec-img{height:190px!important}.ec-img a{width:100%!important;height:190px!important;line-height:190px!important}.ec-txt{padding:14px 16px 16px!important}.ec-pad{padding:14px 16px 18px!important}.ec-lt{font-size:16px!important}.ec-ct{font-size:14px!important}}</style></head>
+<style>.ec-t:hover{color:${GREEN}!important}.ec-b:hover{background:${DARK}!important}.ec-c:hover{filter:brightness(1.1)}@media only screen and (max-width:700px){.ec-hd{display:block!important;width:auto!important}.ec-hd2{padding:0 10px 14px!important}.ec-hd3{display:none!important}.ec-ft{display:block!important;width:100%!important;padding:0 0 10px!important;text-align:left!important}.ec-fbtn{display:block!important;text-align:center!important}.ec-leadimg,.ec-leadimg a{height:190px!important;line-height:190px!important}.ec-img,.ec-txt{display:block!important;width:100%!important;box-sizing:border-box!important}.ec-img{height:190px!important}.ec-img a{width:100%!important;height:190px!important;line-height:190px!important}.ec-txt{padding:14px 16px 16px!important}.ec-pad{padding:14px 16px 18px!important}.ec-lt{font-size:18px!important}.ec-ct{font-size:15px!important}}</style></head>
 <body style="margin:0;background:#f0f0f1;font-family:Verdana,Geneva,sans-serif;color:#2c3338">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px 10px 0">
 <table role="presentation" width="${EMAIL_WIDTH}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${EMAIL_WIDTH}px">
