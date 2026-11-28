@@ -77,12 +77,12 @@ export default function PendingNewsPage() {
       {errorMsg && <p className="mb-4 border-l-4 border-[#d63638] bg-red-50 px-3 py-2 text-sm text-red-800">{errorMsg}</p>}
 
       <div className="bg-white border border-[#ccd0d4] rounded-md overflow-hidden shadow-sm">
-        <table className="w-full border-collapse text-[13px]">
+        <table className="md:text-[12px] min-[1500px]:text-[14px] w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
-              <th className="p-4 whitespace-nowrap">Artigo</th>
-              <th className="p-4 whitespace-nowrap">Autor</th>
-              <th className="p-4 whitespace-nowrap">Data de Submissão</th>
+              <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Artigo</th>
+              <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Autor</th>
+              <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Data de Submissão</th>
               <th colSpan={3} className="p-4 whitespace-nowrap text-center">Acções</th>
             </tr>
           </thead>
@@ -97,31 +97,31 @@ export default function PendingNewsPage() {
             ) : (
               news.map((item) => (
                 <tr key={item.id} className="border-b border-[#f0f0f1] hover:bg-[#f6f7f7] group">
-                  <td className="p-4">
-                    <div className="flex items-center gap-4">
+                  <td className="p-4 md:px-2 min-[1500px]:px-4">
+                    <div className="flex items-center gap-4 md:gap-2 min-[1500px]:gap-4">
                       {item.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.image_url} className="w-12 h-12 object-cover border border-gray-200" alt="" />
+                        <img src={item.image_url} className="w-12 h-12 shrink-0 object-cover border border-gray-200" alt="" />
                       ) : (
                         <div className="w-12 h-12 bg-amber-50 border border-amber-200 flex items-center justify-center">
                           <AlertTriangle className="w-5 h-5 text-amber-500" />
                         </div>
                       )}
                       <div>
-                        <Link href={`/admin/noticias/editar/${item.id}`} className="text-[#047857] font-bold text-[14px] hover:underline block">
+                        <Link href={`/admin/noticias/editar/${item.id}`} className="text-[#047857] font-bold text-[14px] md:text-[12px] min-[1500px]:text-[14px] hover:underline block">
                           {item.title}
                         </Link>
                         <span className="text-[11px] text-gray-400 capitalize">{item.category}</span>
                       </div>
                     </div>
                   </td>
-                  <td className="p-4 whitespace-nowrap text-[#50575e] font-medium">{item.author_name || '—'}</td>
-                  <td className="p-4 text-[#50575e]">{new Date(item.date).toLocaleDateString('pt-PT')}</td>
-                  <td className="py-4 pl-4 pr-1 text-center">
+                  <td className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap md:whitespace-normal min-[1500px]:whitespace-nowrap text-[#50575e] font-medium">{item.author_name || '—'}</td>
+                  <td className="p-4 md:px-2 min-[1500px]:px-4 text-[#50575e]">{new Date(item.date).toLocaleDateString('pt-PT')}</td>
+                  <td className="py-4 pl-4 pr-1 md:pl-1 min-[1500px]:pl-4 text-center">
                     <button
                       disabled={busy === item.id}
                       onClick={() => setStatus(item.id, 'published')}
-                      className="px-3 py-1.5 bg-green-600 text-white rounded-md text-[12px] font-bold hover:bg-green-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 max-md:min-h-11"
+                      className="px-3 py-1.5 md:px-2 min-[1500px]:px-3 bg-green-600 text-white rounded-md text-[12px] font-bold hover:bg-green-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 max-md:min-h-11"
                     >
                       <CheckCircle className="w-4 h-4" /> Publicar
                     </button>
@@ -129,12 +129,12 @@ export default function PendingNewsPage() {
                   <td className="py-4 px-1 text-center">
                     <Link
                       href={`/admin/noticias/editar/${item.id}`}
-                      className="px-3 py-1.5 bg-white border border-[#ccd0d4] text-[#2c3338] rounded-md text-[12px] font-bold hover:bg-[#f6f7f7] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap max-md:min-h-11"
+                      className="px-3 py-1.5 md:px-2 min-[1500px]:px-3 bg-white border border-[#ccd0d4] text-[#2c3338] rounded-md text-[12px] font-bold hover:bg-[#f6f7f7] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap max-md:min-h-11"
                     >
                       <Eye className="w-4 h-4" /> Rever
                     </Link>
                   </td>
-                  <td className="py-4 pl-1 pr-4 text-center">
+                  <td className="py-4 pl-1 pr-4 md:pr-2 min-[1500px]:pr-4 text-center">
                     <button
                       disabled={busy === item.id}
                       onClick={() => setStatus(item.id, 'trash')}
