@@ -263,20 +263,23 @@ function ScheduleBox({ item, subscribers, smtp, busy, act }: { item: AgendaItem;
   const [confirmDel, setConfirmDel] = useState(false);
   const [daysEdit, setDaysEdit] = useState<number[]>(item.repeat?.days ?? [0, 1, 2, 3, 4, 5, 6]);
   const [confirmSend, setConfirmSend] = useState(false);
+  // a partir de 768px o horário e os botões ficam numa só linha (abaixo de 1160px só com ícones); as perguntas de confirmação podem passar à linha seguinte
+  const umaLinha = pending && !confirmSend && !confirmDel;
+  const rowBtn = `${btn} justify-center md:h-8 md:gap-1.5 md:px-2.5 md:text-[11px]`;
 
   return (
     <section className="border border-[#ccd0d4] bg-white">
-      <div className="flex flex-wrap items-center gap-2 bg-[#f6f7f7] p-3">
+      <div className={`flex flex-wrap items-center gap-2 bg-[#f6f7f7] p-3 ${umaLinha ? 'md:flex-nowrap' : ''}`}>
         <CalendarClock className="h-4 w-4 shrink-0 text-[#50575e]" />
-        {item.name && <span className="text-[14px] font-bold text-[#1d2327] max-sm:text-[17px]">{item.name} ·</span>}
-        <span className="text-[12px] text-[#1d2327] max-sm:text-[15px]">{fmt(item.at)}</span>
-        {item.repeat && <span className="border border-[#047857] px-2 py-0.5 text-[11px] text-[#065f46]">Fixo · {daysLabel(item.repeat.days)}</span>}
-        <span className="text-[13px] text-[#50575e] max-sm:basis-full" title={item.result}>
+        {item.name && <span className="text-[14px] font-bold text-[#1d2327] max-sm:text-[17px] md:min-w-0 md:truncate md:text-[13px]" title={item.name}>{item.name} ·</span>}
+        <span className="text-[12px] text-[#1d2327] max-sm:text-[15px] md:shrink-0 md:whitespace-nowrap md:text-[11px]">{fmt(item.at)}</span>
+        {item.repeat && <span className="border border-[#047857] px-2 py-0.5 text-[11px] text-[#065f46] md:min-w-0 md:truncate md:text-[10px]" title={daysLabel(item.repeat.days)}>Fixo · {daysLabel(item.repeat.days)}</span>}
+        <span className="text-[13px] text-[#50575e] max-sm:basis-full md:min-w-0 md:truncate md:text-[11px]" title={item.result}>
           {STATUS[item.status]} · {item.posts.length} {item.posts.length === 1 ? 'notícia' : 'notícias'}{item.result && !pending ? ` · ${item.result}` : ''}
         </span>
         {pending && (
-          <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:flex-nowrap">
-            {!editing && <button onClick={() => { setWhen(now); setNameEdit(item.name ?? ''); setDaysEdit(item.repeat?.days ?? daysEdit); setEditing(true); }} className={`${btn} justify-center border border-[#ccd0d4] bg-white hover:text-[#047857] max-sm:min-w-0 max-sm:flex-1 max-sm:px-2`}><Pencil className="h-4 w-4 max-sm:hidden" /> Alterar hora</button>}
+          <div className={`ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:flex-nowrap ${umaLinha ? 'md:shrink-0 md:flex-nowrap' : ''}`}>
+            {!editing && <button onClick={() => { setWhen(now); setNameEdit(item.name ?? ''); setDaysEdit(item.repeat?.days ?? daysEdit); setEditing(true); }} title="Alterar hora" className={`${rowBtn} border border-[#ccd0d4] bg-white hover:text-[#047857] max-sm:min-w-0 max-sm:flex-1 max-sm:px-2`}><Pencil className="h-4 w-4 max-sm:hidden md:h-3.5 md:w-3.5" /> <span className="md:max-[1159px]:sr-only">Alterar hora</span></button>}
             <div className={`flex items-center gap-2 ${confirmSend ? 'flex-wrap max-sm:w-full' : 'max-sm:min-w-0 max-sm:flex-[2] max-sm:flex-nowrap'}`}>
               {confirmSend ? (
                 <>
@@ -285,7 +288,7 @@ function ScheduleBox({ item, subscribers, smtp, busy, act }: { item: AgendaItem;
                   <button onClick={() => setConfirmSend(false)} className={`${btn} border border-[#ccd0d4] bg-white hover:text-[#047857]`}>Cancelar</button>
                 </>
               ) : (
-                <button onClick={() => setConfirmSend(true)} disabled={busy || item.posts.length === 0 || subscribers === 0 || !smtp} className={`${btn} justify-center border border-[#ccd0d4] bg-white hover:text-[#047857] disabled:opacity-50 max-sm:min-w-0 max-sm:flex-1 max-sm:px-2`}><Send className="h-4 w-4 max-sm:hidden" /> Enviar agora</button>
+                <button onClick={() => setConfirmSend(true)} disabled={busy || item.posts.length === 0 || subscribers === 0 || !smtp} title="Enviar agora" className={`${rowBtn} border border-[#ccd0d4] bg-white hover:text-[#047857] disabled:opacity-50 max-sm:min-w-0 max-sm:flex-1 max-sm:px-2`}><Send className="h-4 w-4 max-sm:hidden md:h-3.5 md:w-3.5" /> <span className="md:max-[1159px]:sr-only">Enviar agora</span></button>
               )}
               {confirmDel ? (
                 <>
@@ -294,7 +297,7 @@ function ScheduleBox({ item, subscribers, smtp, busy, act }: { item: AgendaItem;
                   <button onClick={() => setConfirmDel(false)} className={`${btn} border border-[#ccd0d4] bg-white hover:text-[#047857]`}>Não</button>
                 </>
               ) : (
-                <button onClick={() => setConfirmDel(true)} aria-label="Eliminar agendamento" className={`${btn} shrink-0 justify-center border border-[#ccd0d4] bg-white text-red-600 hover:text-[#047857] max-sm:w-9 max-sm:!px-0`}><Trash2 className="h-4 w-4" /> <span className="max-sm:hidden">Eliminar</span></button>
+                <button onClick={() => setConfirmDel(true)} aria-label="Eliminar agendamento" title="Eliminar" className={`${rowBtn} shrink-0 border border-[#ccd0d4] bg-white text-red-600 hover:text-[#047857] max-sm:w-9 max-sm:!px-0`}><Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" /> <span className="max-sm:hidden md:max-[1159px]:hidden">Eliminar</span></button>
               )}
             </div>
           </div>
