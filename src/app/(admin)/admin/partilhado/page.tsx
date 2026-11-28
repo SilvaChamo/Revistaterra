@@ -6,7 +6,6 @@ import { useAuth } from '@/context/AuthContext';
 import Spinner from '@/components/Common/Spinner';
 import ArquivoTabs from '@/components/Admin/ArquivoTabs';
 import PartilhadoPasta from '@/components/Admin/PartilhadoPasta';
-import ConfigNote from '@/components/Admin/ConfigNote';
 
 const FOLDERS = [
   { id: 'imagens', label: 'Imagens', hint: 'Fotografias e gráficos', Icon: ImageIcon },
@@ -103,7 +102,6 @@ export default function PartilhadoPage() {
 
       {notice && <div className="mb-4 rounded border border-[#047857] bg-white p-3 text-sm">{notice}</div>}
       {error && <div className="mb-4 rounded border border-[#d63638] bg-white p-3 text-sm text-[#d63638]">{error}</div>}
-      <ConfigNote area="partilhado" />
 
       {aberta ? null : !data && !error ? (
         <div className="flex justify-center py-20"><Spinner /></div>

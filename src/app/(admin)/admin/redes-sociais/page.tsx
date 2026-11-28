@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ChevronDown, CircleAlert, CircleSlash, ExternalLink, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import Spinner from '@/components/Common/Spinner';
-import ConfigNote from '@/components/Admin/ConfigNote';
 
 type Share = 'facebook' | 'reels' | 'instagram' | 'linkedin';
 type KeyName = 'metaPageId' | 'metaPageToken' | 'metaIgId' | 'linkedinOrgId' | 'linkedinToken';
@@ -247,7 +246,6 @@ export default function RedesSociaisPage() {
         </button>
       </div>
 
-      <ConfigNote area="redes-sociais" />
       {msg && (
         <div className={`mb-4 rounded-md border px-4 py-2 text-[13px] ${msg.tipo === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.texto}</div>
       )}

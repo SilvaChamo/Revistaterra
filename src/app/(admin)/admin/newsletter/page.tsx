@@ -7,7 +7,6 @@ import { adminCacheGet, adminCacheSet } from '@/lib/admin-cache';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import NewsletterAgenda, { EmailPreview, NewsletterPreviews, type AgendaItem } from '@/components/Admin/NewsletterAgenda';
 import NewsletterAds from '@/components/Admin/NewsletterAds';
-import ConfigNote from '@/components/Admin/ConfigNote';
 import Paginacao from '@/components/Paginacao';
 
 type Subscriber = { id: string; email: string; created_at: string };
@@ -199,7 +198,6 @@ export default function NewsletterPage() {
           <button type="button" onClick={() => setNotice(null)} aria-label="Fechar mensagem" className="shrink-0 pt-0.5 hover:text-green-950"><X className="h-4 w-4" /></button>
         </div>
       )}
-      <ConfigNote area="newsletter" />
 
       {data && (
         <>

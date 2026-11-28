@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Shield } from 'lucide-react';
 import { SkeletonTableRow } from '@/components/Admin/Skeleton';
 import Avatar from '@/components/Avatar';
-import ConfigNote from '@/components/Admin/ConfigNote';
 
 interface UserItem {
   id: string;
@@ -117,8 +116,6 @@ export default function UsersAdminPage() {
           Adicionar utilizador
         </Link>
       </div>
-
-      <ConfigNote area="utilizadores" />
 
       {/* Tabs / Filtros */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-4 text-[13px]">
