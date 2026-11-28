@@ -265,14 +265,14 @@ export default function NewsAdminPage() {
 
   // Em cima só as duas setas; todas as informações da paginação ficam por baixo da lista.
   const topPager = (
-    <div className="flex items-center gap-1 text-[13px] text-[#50575e]">
+    <div className="flex items-center gap-1 text-[13px] md:text-[12px] min-[1500px]:text-[13px] text-[#50575e]">
       <button type="button" title="Anterior" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}
-        className="h-9 max-md:h-11 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[#047857] hover:text-[#065f46] disabled:opacity-40 disabled:hover:border-[#ccd0d4] disabled:hover:text-inherit">
+        className="h-9 md:h-8 md:min-w-8 min-[1500px]:h-9 min-[1500px]:min-w-9 max-md:h-11 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[#047857] hover:text-[#065f46] disabled:opacity-40 disabled:hover:border-[#ccd0d4] disabled:hover:text-inherit">
         ‹
       </button>
       <span className="mx-1 whitespace-nowrap">{currentPage} de {totalPages}</span>
       <button type="button" title="Seguinte" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}
-        className="h-9 max-md:h-11 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[#047857] hover:text-[#065f46] disabled:opacity-40 disabled:hover:border-[#ccd0d4] disabled:hover:text-inherit">
+        className="h-9 md:h-8 md:min-w-8 min-[1500px]:h-9 min-[1500px]:min-w-9 max-md:h-11 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[#047857] hover:text-[#065f46] disabled:opacity-40 disabled:hover:border-[#ccd0d4] disabled:hover:text-inherit">
         ›
       </button>
     </div>
@@ -412,41 +412,41 @@ export default function NewsAdminPage() {
   return (
     <div className="p-3 sm:p-6 text-[#2c3338]">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6">
-        <div className="flex flex-wrap items-center gap-3 md:gap-4 max-sm:grid max-sm:grid-cols-2">
-          <h1 className="text-2xl font-normal w-full sm:w-auto max-sm:col-span-2">Notícias</h1>
+        <div className="flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-2 min-[1500px]:gap-4 max-sm:grid max-sm:grid-cols-2">
+          <h1 className="text-2xl md:text-xl min-[1500px]:text-2xl font-normal w-full sm:w-auto max-sm:col-span-2">Notícias</h1>
           <Link
             href="/admin/noticias/reparar"
-            className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-0 bg-amber-500 text-white rounded-md text-sm font-normal hover:bg-amber-600 transition-colors max-sm:px-2 max-sm:h-11 max-sm:py-0 max-sm:text-[12px]"
+            className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-0 bg-amber-500 text-white rounded-md text-sm font-normal hover:bg-amber-600 transition-colors md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm max-sm:px-2 max-sm:h-11 max-sm:py-0 max-sm:text-[12px]"
           >
             <Wrench className="w-4 h-4" />
             Reparar Imagens
           </Link>
           <Link
             href="/admin/noticias/nova"
-            className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-0 bg-white border border-[#047857] text-[#047857] rounded-md text-sm font-normal hover:bg-[#f6f7f7] transition-all max-sm:px-2 max-sm:h-11 max-sm:py-0 max-sm:text-[12px]"
+            className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-0 bg-white border border-[#047857] text-[#047857] rounded-md text-sm font-normal hover:bg-[#f6f7f7] transition-all md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm max-sm:px-2 max-sm:h-11 max-sm:py-0 max-sm:text-[12px]"
           >
             <Plus className="w-4 h-4" />
             Adicionar nova
           </Link>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:min-w-0 md:flex-1 md:justify-end">
           <input
             type="text"
             placeholder="Pesquisar artigos"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-9 pl-3 pr-3 border border-[#ccd0d4] rounded-md text-sm outline-none focus:border-[#047857] w-full min-w-0 flex-1 md:w-64 md:flex-none max-md:h-11"
+            className="h-9 pl-3 pr-3 border border-[#ccd0d4] rounded-md text-sm outline-none focus:border-[#047857] w-full min-w-0 flex-1 md:h-8 md:max-w-64 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm max-md:h-11"
           />
           <Link
             href="/admin/noticias/arquivadas"
-            className="h-9 w-9 p-0 bg-white border border-[#ccd0d4] rounded-md hover:bg-[#f6f7f7] text-[#50575e] inline-flex items-center justify-center max-md:h-11 max-md:w-11 max-md:p-0"
+            className="h-9 w-9 p-0 bg-white border border-[#ccd0d4] rounded-md hover:bg-[#f6f7f7] text-[#50575e] inline-flex shrink-0 items-center justify-center md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9 max-md:h-11 max-md:w-11 max-md:p-0"
             title="Arquivadas"
           >
             <Archive className="w-4 h-4" />
           </Link>
           <Link
             href="/admin/noticias/lixo"
-            className="h-9 w-9 p-0 bg-white border border-[#ccd0d4] rounded-md hover:bg-[#f6f7f7] text-[#50575e] inline-flex items-center justify-center max-md:h-11 max-md:w-11 max-md:p-0"
+            className="h-9 w-9 p-0 bg-white border border-[#ccd0d4] rounded-md hover:bg-[#f6f7f7] text-[#50575e] inline-flex shrink-0 items-center justify-center md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9 max-md:h-11 max-md:w-11 max-md:p-0"
             title="Lixo"
           >
             <Trash2 className="w-4 h-4" />
@@ -455,9 +455,9 @@ export default function NewsAdminPage() {
       </div>
 
       {/* Toolbar superior com Filtros */}
-      <div className="flex flex-wrap items-center gap-2 mb-4 max-sm:grid max-sm:grid-cols-2">
+      <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-1.5 min-[1500px]:gap-2 mb-4 max-sm:grid max-sm:grid-cols-2">
         <AdminSelect
-          className="h-9 max-sm:h-11 max-sm:w-full border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857]"
+          className="h-9 md:h-8 md:min-w-0 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm max-sm:h-11 max-sm:w-full max-sm:text-[12px] border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857]"
           value={bulkAction}
           onChange={(e) => setBulkAction(e.target.value)}
         >
@@ -470,7 +470,7 @@ export default function NewsAdminPage() {
         {selectedIds.size > 0 && bulkAction === 'trash' && (
           <button
             onClick={deleteSelected}
-            className="h-9 px-4 bg-[#d63638] text-white rounded-md text-sm font-semibold hover:bg-[#b32d2e] flex items-center gap-2 max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
+            className="h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 bg-[#d63638] text-white rounded-md text-sm font-semibold hover:bg-[#b32d2e] flex items-center gap-2 max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
           >
             <Trash2 className="w-4 h-4" />
             Eliminar ({selectedIds.size})
@@ -480,7 +480,7 @@ export default function NewsAdminPage() {
         {selectedIds.size > 0 && bulkAction === 'archive' && (
           <button
             onClick={archiveSelected}
-            className="h-9 px-4 bg-[#047857] text-white rounded-md text-sm font-semibold hover:bg-[#065f46] flex items-center gap-2 max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
+            className="h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 bg-[#047857] text-white rounded-md text-sm font-semibold hover:bg-[#065f46] flex items-center gap-2 max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
           >
             <Archive className="w-4 h-4" />
             Arquivar ({selectedIds.size})
@@ -490,13 +490,13 @@ export default function NewsAdminPage() {
         {selectedIds.size > 0 && (
           <button
             onClick={() => { setSelectedIds(new Set()); setBulkAction(''); }}
-            className="h-9 px-4 border border-[#ccd0d4] bg-white text-[#50575e] rounded-md text-sm font-semibold hover:bg-[#f6f7f7] max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
+            className="h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 border border-[#ccd0d4] bg-white text-[#50575e] rounded-md text-sm font-semibold hover:bg-[#f6f7f7] max-sm:col-span-2 max-sm:h-11 max-sm:justify-center"
           >
             Cancelar
           </button>
         )}
         <AdminSelect
-          className="h-9 max-sm:h-11 max-sm:w-full max-sm:ml-0 border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2"
+          className="h-9 md:h-8 md:min-w-0 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm max-sm:h-11 max-sm:w-full max-sm:text-[12px] max-sm:ml-0 border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2 md:ml-0 min-[1500px]:ml-2"
           value={filterDate}
           onChange={(e) => setFilterDate(e.target.value)}
         >
@@ -506,7 +506,7 @@ export default function NewsAdminPage() {
           ))}
         </AdminSelect>
         <AdminSelect
-          className="h-9 max-sm:h-11 max-sm:w-full max-sm:col-span-2 border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857]"
+          className="h-9 md:h-8 md:min-w-0 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm max-sm:h-11 max-sm:w-full max-sm:text-[12px] border-[#ccd0d4] rounded-md text-sm bg-white px-2 outline-none focus:border-[#047857]"
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
         >
@@ -516,7 +516,7 @@ export default function NewsAdminPage() {
 
         <button
           onClick={() => setFilterMissingImage(!filterMissingImage)}
-          className={`h-9 max-sm:h-11 max-sm:w-full max-sm:col-span-2 px-3 border rounded-md text-sm font-normal transition-all ${filterMissingImage
+          className={`h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-3 min-[1500px]:text-sm max-sm:h-11 max-sm:w-full max-sm:text-[12px] px-3 border rounded-md text-sm font-normal transition-all ${filterMissingImage
               ? 'bg-amber-50 border-amber-500 text-amber-700 shadow-inner'
               : 'bg-white border-[#ccd0d4] text-[#2c3338] hover:bg-[#f6f7f7]'
             }`}
@@ -525,12 +525,12 @@ export default function NewsAdminPage() {
         </button>
 
         {/* Paginação, na mesma linha dos botões de acção */}
-        <div className="ml-auto max-sm:ml-0 max-sm:col-span-2">{topPager}</div>
+        <div className="ml-auto shrink-0 max-sm:ml-0 max-sm:col-span-2">{topPager}</div>
       </div>
 
       {/* Tabela de Artigos */}
       <div className="bg-white border border-[#ccd0d4] rounded-md overflow-hidden">
-        <table className="ec-cards w-full border-collapse text-[13px] max-md:block">
+        <table className="ec-cards w-full border-collapse text-[13px] md:text-[12px] min-[1500px]:text-[13px] max-md:block">
           <thead className="max-md:hidden">
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
               <th className="p-2 w-10 text-center">
@@ -540,11 +540,11 @@ export default function NewsAdminPage() {
                   onChange={toggleSelectAll}
                 />
               </th>
-              <th className="p-3 min-w-[300px]">Título</th>
-              <th className="p-3 w-40">Categorias</th>
-              <th className="p-3 w-48">Data</th>
-              <th className="p-3 w-32">Hits</th>
-              <th className="p-3 w-24">SEO</th>
+              <th className="p-3 md:px-2 min-[1500px]:px-3 min-[1500px]:min-w-[300px]">Título</th>
+              <th className="p-3 md:px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-40">Categorias</th>
+              <th className="p-3 md:px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-48">Data</th>
+              <th className="p-3 md:px-2 min-[1500px]:px-3 w-20 min-[1500px]:w-32">Hits</th>
+              <th className="p-3 md:pl-2 min-[1500px]:pl-3 pr-5 w-24">SEO</th>
             </tr>
           </thead>
           <tbody className="max-md:block">
@@ -565,8 +565,8 @@ export default function NewsAdminPage() {
                         onChange={() => toggleSelect(item.id)}
                       />
                     </td>
-                    <td className="p-3 align-top max-md:block max-md:p-0">
-                      <div className="flex items-center gap-3 max-md:flex-col max-md:items-stretch max-md:gap-2">
+                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top max-md:block max-md:p-0">
+                      <div className="flex items-center gap-3 md:gap-2 min-[1500px]:gap-3 max-md:flex-col max-md:items-stretch max-md:gap-2">
                         {item.image_url ? (
                           <div className="w-14 h-14 flex-shrink-0 border border-[#ccd0d4] bg-gray-50 overflow-hidden shadow-sm max-md:h-44 max-md:w-full">
                             <img src={item.image_url} className="w-full h-full object-cover" alt="" />
@@ -583,7 +583,7 @@ export default function NewsAdminPage() {
                               {item.title}
                             </Link>
                           </div>
-                          <div className="flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap md:invisible md:group-hover:visible [@media(hover:none)]:md:!visible text-[11px] leading-none font-medium text-[#047857]">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 md:gap-x-[3px] min-[1500px]:gap-x-1.5 whitespace-nowrap md:invisible md:group-hover:visible [@media(hover:none)]:md:!visible text-[11px] md:text-[10px] min-[1500px]:text-[11px] leading-none font-medium text-[#047857]">
                             <Link href={`/admin/noticias/editar/${item.id}`} className="hover:text-[#065f46]">Editar</Link>
                             <span className="text-gray-300">|</span>
                             <button onClick={() => handleQuickEdit(item)} className="hover:text-[#065f46]">Edição rápida</button>
@@ -603,7 +603,7 @@ export default function NewsAdminPage() {
                         </div>
                       </div>
                     </td>
-                    <td data-label="Categoria" className={`p-3 align-top max-md:inline-block max-md:p-0 max-md:pt-2 max-md:pr-1 max-md:text-[11px] ${LBL}`}>
+                    <td data-label="Categoria" className={`p-3 md:px-2 min-[1500px]:px-3 align-top max-md:inline-block max-md:p-0 max-md:pt-2 max-md:pr-1 max-md:text-[11px] ${LBL}`}>
                       <button
                         onClick={() => setFilterCategory(item.category)}
                         className="text-[#047857] hover:text-[#065f46] capitalize text-left"
@@ -616,21 +616,21 @@ export default function NewsAdminPage() {
                         </button>
                       ))}
                     </td>
-                    <td className="p-3 align-top text-[#50575e] max-md:inline-block max-md:p-0 max-md:pt-2 max-md:text-[11px]">
+                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top text-[#50575e] max-md:inline-block max-md:p-0 max-md:pt-2 max-md:text-[11px]">
                       <div className="flex flex-col leading-tight max-md:flex-row max-md:gap-1">
                         <span className={SEP}>{item.status === 'Draft' ? 'Rascunho' : item.status === 'Archived' ? 'Arquivado' : String(item.status).toLowerCase() === 'scheduled' ? 'Agendada' : String(item.status).toLowerCase() === 'pending' ? 'Pendente' : 'Publicado'}</span>
                         <span className={SEP}>{new Date(item.date).toLocaleDateString('pt-PT')}<span className="max-md:hidden"> às {new Date(item.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span></span>
                       </div>
                     </td>
-                    <td className="p-3 align-top text-[#50575e] max-md:hidden">
+                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top text-[#50575e] max-md:hidden">
                       <div className="flex flex-col items-start">
                         <svg className="w-5 h-5 text-green-600 mb-1" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M5 19h14V5H5v14zm2-2v-4h2v4H7zm4 0v-8h2v8h-2zm4 0v-6h2v6h-2z" />
                         </svg>
-                        <span className="font-bold text-[#1d2327]">{item.views || 0} leituras</span>
+                        <span className="whitespace-nowrap font-bold text-[#1d2327] text-[11px] min-[1500px]:text-[13px]">{item.views || 0} leituras</span>
                       </div>
                     </td>
-                    <td className="p-3 align-top text-left max-md:hidden">
+                    <td className="p-3 md:pl-2 min-[1500px]:pl-3 pr-5 align-top text-left max-md:hidden">
                       {(() => {
                         const checks = seoChecks(item);
                         const ok = checks.filter((c) => c.ok).length;
