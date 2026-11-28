@@ -21,7 +21,7 @@ export function openMailer(sender?: string) {
     connectionTimeout: 10_000,
     socketTimeout: 15_000,
   });
-  const from = sender || process.env.SITE_EMAIL_FROM || 'Revista Terra <noreply@revistaterra.co.mz>';
+  const from = sender || process.env.SITE_EMAIL_FROM || 'Revista Terra <noreply@revistaterraonline.com>';
   return {
     send: ({ to, subject, html, text, headers }: Mail) => transport.sendMail({ from, to, subject, html, text, headers }),
     close: () => transport.close(),
