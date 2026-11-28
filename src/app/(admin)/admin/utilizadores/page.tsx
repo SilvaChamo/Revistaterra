@@ -138,37 +138,37 @@ export default function UsersAdminPage() {
       </div>
 
       {/* Barra de ferramentas */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <div className="flex flex-wrap items-center gap-2 max-md:w-full">
-          <select className="h-8 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857]">
+      <div className="flex flex-wrap items-center justify-between gap-4 md:flex-nowrap md:gap-2 min-[1500px]:gap-4 mb-4">
+        <div className="flex flex-wrap items-center gap-2 md:min-w-0 md:flex-nowrap md:gap-1.5 min-[1500px]:gap-2 max-md:grid max-md:w-full max-md:grid-cols-[minmax(0,1fr)_auto]">
+          <select className="h-8 md:w-40 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857]">
             <option>Ações por lotes</option>
             <option>Eliminar</option>
             <option>Enviar reposição de palavra-passe</option>
           </select>
-          <button className="h-8 px-3 border border-[#ccd0d4] rounded-[3px] bg-white text-sm font-semibold hover:bg-[#f6f7f7]">Aplicar</button>
-          <select className="h-8 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2">
+          <button className="h-8 px-3 border border-[#ccd0d4] rounded-[3px] bg-white text-sm md:px-2 md:text-[12px] min-[1500px]:px-3 min-[1500px]:text-sm max-md:h-11 font-semibold hover:bg-[#f6f7f7]">Aplicar</button>
+          <select className="h-8 md:w-40 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2 md:ml-0 min-[1500px]:ml-2 max-md:ml-0">
             <option>Mudar papel para...</option>
             {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
-          <button className="h-8 px-3 border border-[#ccd0d4] rounded-[3px] bg-white text-sm font-semibold hover:bg-[#f6f7f7]">Alterar</button>
+          <button className="h-8 px-3 border border-[#ccd0d4] rounded-[3px] bg-white text-sm md:px-2 md:text-[12px] min-[1500px]:px-3 min-[1500px]:text-sm max-md:h-11 font-semibold hover:bg-[#f6f7f7]">Alterar</button>
         </div>
-        <div className="flex items-center gap-1 max-md:w-full">
+        <div className="flex items-center gap-1 md:shrink-0 max-md:w-full">
           <input
             type="text"
             placeholder="Pesquisar utilizadores"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-8 pl-3 pr-2 border border-[#ccd0d4] rounded-l-[3px] text-sm outline-none focus:border-[#047857] w-48 max-md:w-full max-md:min-w-0 max-md:flex-1"
+            className="h-8 pl-3 pr-2 border border-[#ccd0d4] rounded-l-[3px] text-sm outline-none focus:border-[#047857] w-48 md:w-36 md:text-[12px] min-[1500px]:w-48 min-[1500px]:text-sm max-md:h-11 max-md:w-full max-md:min-w-0 max-md:flex-1"
           />
-          <button className="h-8 px-3 border border-[#ccd0d4] border-l-0 bg-white text-[#047857] hover:bg-[#f6f7f7] rounded-r-[3px] text-sm font-semibold max-md:shrink-0 max-md:px-2">
+          <button className="h-8 px-3 border border-[#ccd0d4] border-l-0 bg-white text-[#047857] hover:bg-[#f6f7f7] rounded-r-[3px] text-sm font-semibold md:px-2 md:text-[12px] min-[1500px]:px-3 min-[1500px]:text-sm max-md:h-11 max-md:shrink-0 max-md:px-2">
             Pesquisar
           </button>
         </div>
       </div>
 
       {/* Tabela */}
-      <div className="bg-white border border-[#ccd0d4] rounded-[3px] overflow-hidden">
-        <table className="w-full border-collapse text-[13px]">
+      <div className="bg-white border border-[#ccd0d4] rounded-[3px] overflow-x-auto">
+        <table className="w-full border-collapse text-[13px] md:whitespace-nowrap">
           <thead>
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
               <th className="p-3 w-10 text-center"><input type="checkbox" /></th>
