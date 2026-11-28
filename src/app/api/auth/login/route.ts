@@ -3,10 +3,10 @@ import { cookieOptions, SESSION_COOKIE, signSession } from '@/lib/local-session'
 import { mapRole, translateAuthError } from '@/lib/auth';
 import { verifyBootstrapAdmin } from '@/lib/bootstrap-admin';
 import { clearAttempts, tooManyAttempts } from '@/lib/rate-limit';
-import { effectiveRole, findSiteEmailByUsername, siteAccess } from '@/lib/site-accounts';
+import { effectiveRole, findSiteEmailByLogin, normalizeLogin, siteAccess } from '@/lib/site-accounts';
 import { serverDb } from '@/lib/antispam';
 
-// A mesma resposta quando a conta não existe e quando a palavra-passe está errada.
+// A mesma resposta quando a conta não existe, o nome é de várias contas ou a palavra-passe está errada.
 const INVALID = 'Utilizador ou palavra-passe incorrectos.';
 
 function startSession(user: { id: string; email: string; name: string; role: 'admin' | 'editor' | 'contribuidor' | 'guest'; colunista?: boolean }, extra: object = {}) {
@@ -18,8 +18,8 @@ function startSession(user: { id: string; email: string; name: string; role: 'ad
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    // Aceita e-mail ou nome de utilizador (ex.: "admin").
-    const login = String(body.email ?? body.login ?? '').trim().toLowerCase();
+    // Aceita e-mail, nome de utilizador (ex.: "admin"), nome da conta ou alcunha.
+    const login = normalizeLogin(body.email ?? body.login);
     const password = String(body.password || '');
 
     if (!login || !password) {
@@ -39,12 +39,12 @@ export async function POST(req: NextRequest) {
       return startSession({ ...bootstrap, role: 'admin' });
     }
 
-    // 2) Utilizadores do painel (Supabase Auth): entram com o e-mail ou com o nome de utilizador (ex.: "silva").
+    // 2) Utilizadores do painel (Supabase Auth): quem não escreve o e-mail tem-no procurado aqui, no servidor.
     let email = login;
     if (!login.includes('@')) {
       const resolved = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
         ? await Promise.race([
-            findSiteEmailByUsername(serverDb(), login).catch(() => null),
+            findSiteEmailByLogin(serverDb(), login).catch(() => null),
             new Promise<null>((resolve) => setTimeout(() => resolve(null), 12000)),
           ])
         : null;
@@ -52,6 +52,12 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: INVALID }, { status: 401 });
       }
       email = resolved;
+    }
+
+    // Os vários identificadores de uma conta partilham o mesmo limite, para não multiplicarem as tentativas.
+    const accountKey = `${ip}|conta:${email.toLowerCase()}`;
+    if (tooManyAttempts(accountKey)) {
+      return NextResponse.json({ error: INVALID }, { status: 401 });
     }
 
     const mode = process.env.AUTH_MODE || process.env.NEXT_PUBLIC_AUTH_MODE || 'supabase';
@@ -101,6 +107,7 @@ export async function POST(req: NextRequest) {
       login.split('@')[0];
 
     clearAttempts(throttleKey);
+    clearAttempts(accountKey);
     return startSession(
       { id: data.user.id, email: data.user.email || login, name, role, colunista: /^colunista$/i.test(access.role) },
       { access_token: data.session?.access_token }
