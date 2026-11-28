@@ -16,9 +16,11 @@ Estas regras são obrigatórias para todos os agentes de IA (Claude, Copilot, Cu
 - Reutilizar as mesmas cores, fontes, margens (verticais, horizontais e laterais), espaçamentos, bordas, raios e sombras já usados no site.
 - Antes de criar um componente, ver como os componentes existentes estão feitos e seguir o mesmo padrão.
 
-## 4. Títulos nos cards
+## 4. Uma linha ou duas
 - Evitar títulos com duas linhas sem necessidade. Nos cards, manter sempre o título numa única linha.
 - Excepção: cards de notícias e outros componentes em que duas linhas sejam recomendadas.
+- Duas linhas só em texto corrido, descrições e títulos longos. Tudo o resto (separadores, botões, menus, etiquetas, linhas de acções) fica sempre numa só linha; se não couber, reduzir a letra e o espaçamento ou mostrar só ícones, sem cortar nem transbordar.
+- Aplica-se daqui para a frente; o que já está feito fica como está, salvo pedido.
 
 ## 5. Tamanho das fontes
 - O tamanho da fonte deve estar sempre de acordo com o ambiente ou componente onde é aplicado.
