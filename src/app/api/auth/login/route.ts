@@ -6,6 +6,9 @@ import { clearAttempts, tooManyAttempts } from '@/lib/rate-limit';
 import { effectiveRole, findSiteEmailByUsername, siteAccess } from '@/lib/site-accounts';
 import { serverDb } from '@/lib/antispam';
 
+// A mesma resposta quando a conta não existe e quando a palavra-passe está errada.
+const INVALID = 'Utilizador ou palavra-passe incorrectos.';
+
 function startSession(user: { id: string; email: string; name: string; role: 'admin' | 'editor' | 'contribuidor' | 'guest'; colunista?: boolean }, extra: object = {}) {
   const res = NextResponse.json({ user, ...extra });
   res.cookies.set(SESSION_COOKIE, signSession(user), cookieOptions());
@@ -46,14 +49,14 @@ export async function POST(req: NextRequest) {
           ])
         : null;
       if (!resolved) {
-        return NextResponse.json({ error: 'Utilizador ou palavra-passe incorrectos.' }, { status: 401 });
+        return NextResponse.json({ error: INVALID }, { status: 401 });
       }
       email = resolved;
     }
 
     const mode = process.env.AUTH_MODE || process.env.NEXT_PUBLIC_AUTH_MODE || 'supabase';
     if (mode === 'local') {
-      return NextResponse.json({ error: 'Utilizador ou palavra-passe incorrectos.' }, { status: 401 });
+      return NextResponse.json({ error: INVALID }, { status: 401 });
     }
 
     const { createClient } = await import('@supabase/supabase-js');
@@ -70,7 +73,9 @@ export async function POST(req: NextRequest) {
     });
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error || !data.user) {
-      return NextResponse.json({ error: translateAuthError(error?.message || 'Credenciais inválidas') }, { status: 401 });
+      const message = error?.message || '';
+      const wrong = !message || /invalid login credentials|invalid_credentials/i.test(message);
+      return NextResponse.json({ error: wrong ? INVALID : translateAuthError(message) }, { status: 401 });
     }
 
     // Papel e aceitação vêm de app_metadata: só o painel/servidor (chave de serviço) os pode escrever.
