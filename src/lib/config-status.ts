@@ -4,7 +4,7 @@ import { loadKeys } from '@/lib/social';
 
 /** Uma configuração em falta: o que é preciso definir (nomes das variáveis, nunca valores) e para quê. */
 export type ConfigItem = { vars?: string[]; text: string; link?: { texto: string; href: string } };
-export type ConfigArea = 'dashboard' | 'newsletter' | 'partilhado' | 'subscricoes' | 'planos' | 'utilizadores' | 'comentarios' | 'redes-sociais';
+export type ConfigArea = 'newsletter' | 'partilhado' | 'subscricoes' | 'planos' | 'utilizadores' | 'comentarios' | 'redes-sociais';
 
 const has = (...names: string[]) => names.every((n) => Boolean(process.env[n]));
 const hasAny = (...names: string[]) => names.some((n) => Boolean(process.env[n]));
@@ -18,14 +18,6 @@ const siteUrl = (para: string): ConfigItem[] => (process.env.NODE_ENV !== 'produ
 /** O que falta configurar em cada área do painel. Lista vazia = tudo a funcionar. */
 export async function configMissing(area: ConfigArea): Promise<ConfigItem[]> {
   switch (area) {
-    case 'dashboard':
-      return [
-        ...(has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET')
-          ? []
-          : [{ vars: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'], text: 'Entrada com Google desligada: crie as credenciais OAuth na Google e junte o endereço /api/auth/google/callback como endereço de retorno.' }]),
-        ...cron('a limpeza semanal da cache (sábados) não corre'),
-        ...siteUrl('os links de partilha e dos e-mails podem sair errados'),
-      ];
     case 'newsletter':
       return [
         ...smtp(),
@@ -58,7 +50,7 @@ export async function configMissing(area: ConfigArea): Promise<ConfigItem[]> {
     case 'utilizadores':
       return [
         ...smtp().map((i) => ({ ...i, text: 'Servidor de e-mail (SMTP) por ligar: a recuperação de palavra-passe não envia e-mails.' })),
-        ...(has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET') ? [] : [{ vars: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'], text: 'Entrada com Google desligada: os utilizadores só entram com e-mail e palavra-passe.' }]),
+        ...(has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET') ? [] : [{ vars: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'], text: 'Entrada com Google desligada: os utilizadores só entram com e-mail e palavra-passe. Crie as credenciais OAuth na Google e junte o endereço /api/auth/google/callback como endereço de retorno.' }]),
       ];
     case 'redes-sociais': {
       // Só o que ainda falta e que só o responsável pode dar (dados de contas na Meta e no LinkedIn). O Instagram usa a ligação do Facebook.
@@ -79,4 +71,4 @@ export async function configMissing(area: ConfigArea): Promise<ConfigItem[]> {
   }
 }
 
-export const CONFIG_AREAS: ConfigArea[] = ['dashboard', 'newsletter', 'partilhado', 'subscricoes', 'planos', 'utilizadores', 'comentarios', 'redes-sociais'];
+export const CONFIG_AREAS: ConfigArea[] = ['newsletter', 'partilhado', 'subscricoes', 'planos', 'utilizadores', 'comentarios', 'redes-sociais'];
