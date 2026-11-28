@@ -43,6 +43,14 @@ export async function GET(req: NextRequest) {
   const guard = await requireAuth('ler_artigos');
   if ('error' in guard) return guard.error;
 
+  // `?id=`: uma notícia inteira para o editor. O browser só lê as publicadas (RLS), por isso lê-se aqui; os outros estados só para quem edita.
+  const id = req.nextUrl.searchParams.get('id');
+  if (id) {
+    const { data } = await supabaseAdmin.from('news').select('*').eq('id', id).eq('site_id', SITE_ID).maybeSingle();
+    const visible = data && (hasPermission(guard.session.role, 'editar_artigos') || String(data.status || 'published').toLowerCase() === 'published');
+    return visible ? NextResponse.json({ item: data }) : NextResponse.json({ error: 'Notícia não encontrada' }, { status: 404 });
+  }
+
   // Com `?q=` a pesquisa corre aqui, em todo o texto da notícia (todos os estados). Com `&ids=1` devolve só os ids.
   const q = (req.nextUrl.searchParams.get('q') || '').trim();
   let matchIds: Set<string> | null = null;
