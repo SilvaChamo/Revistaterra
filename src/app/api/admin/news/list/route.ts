@@ -80,12 +80,15 @@ export async function GET(req: NextRequest) {
       // não as vê misturadas com as notícias. Quem só escreve (contribuidor, colunista) continua a ver os seus artigos todos.
       const opinion = (r: any) => String(r.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() === 'opiniao';
       const onlyOpinion = req.nextUrl.searchParams.get('tipo') === 'opiniao';
-      const hideOpinion = !onlyOpinion && req.nextUrl.searchParams.get('meus') !== '1' && hasPermission(guard.session.role, 'publicar_artigos');
+      // `?estado=archived`: só as notícias nesse estado, de todas as categorias (página das arquivadas).
+      const estado = req.nextUrl.searchParams.get('estado');
+      const hideOpinion = !estado && !onlyOpinion && req.nextUrl.searchParams.get('meus') !== '1' && hasPermission(guard.session.role, 'publicar_artigos');
       // `?meus=1`: só os artigos do próprio (pelo nome de autor da conta), de qualquer categoria e estado.
       const mine = req.nextUrl.searchParams.get('meus') === '1' ? await myAuthorName(guard.session.id, guard.session.name) : null;
       const items = (data as any[])
         .filter((r) => mine === null || sameAuthor(String(r.author_name ?? ''), mine))
         .filter((r) => !matchIds || matchIds.has(String(r.id)))
+        .filter((r) => !estado || String(r.status ?? '').toLowerCase() === estado)
         .filter((r) => (onlyOpinion ? opinion(r) : hideOpinion ? !opinion(r) : true))
         .map((r) => ({ ...r, status: r.status || 'Published' }));
       return NextResponse.json({ items, source: 'supabase' });
