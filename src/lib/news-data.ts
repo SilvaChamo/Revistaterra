@@ -54,32 +54,8 @@ const SHARE_BASE = process.env.SHARE_BASE_NEWS === 'true';
 
 const CATEGORY_LABELS: Record<string, string> = {
   agricultura: 'Agricultura',
-  'sector-agrario': 'Sector agrário',
-  comunidade: 'Comunidade',
-  ambiente: 'Ambiente',
-  'turismo-rural': 'Turismo rural',
-  'desenvolvimento-local': 'Desenvolvimento local',
-  'apoio-comunitario': 'Apoio comunitário',
-  'mulher-agrario': 'Mulher agrário',
-  curiosidade: 'Curiosidade',
-  'agro-negocio': 'Agro-negócio',
-  'agro-pecuaria': 'Agro-pecuária',
-  'agro-processamento': 'Agro-processamento',
-  fruticultura: 'Fruticultura',
-  oportunidades: 'Oportunidades',
-  receitas: 'Receitas',
-  apicultura: 'Apicultura',
-  'seguranca-alimentar': 'Segurança alimentar',
-  'meios-de-vida': 'Meios de vida',
-  entrevsta: 'Entrevista',
   entrevista: 'Entrevista',
-  'gestao-agricola': 'Gestão agrícola',
-  'historias-inspiradoras': 'Histórias inspiradoras',
-  'inclusao-feminina': 'Inclusão feminina',
-  'infra-estruturas': 'Infra-estruturas',
-  inovacao: 'Inovação',
   'sem-categoria': 'Sem categoria',
-  'voce-sabiaa': 'Você sabia?',
   // Categorias da Revista Terra.
   economia: 'Economia',
   reportagem: 'Reportagem',
@@ -328,42 +304,6 @@ async function fromSupabase(): Promise<{ published: Post[]; known: Set<string>; 
   return { published, known, base };
 }
 
-/**
- * Fallback local: instantâneo do site online (scripts/sync-live-news.mjs), com texto completo e imagem
- * de cada notícia. Se não existir, usa a importação antiga (posts.json), cujo texto vem cortado.
- */
-function fromLocalData(): Post[] {
-  const dir = path.join(process.cwd(), 'data');
-  try {
-    const live = JSON.parse(fs.readFileSync(path.join(dir, 'live-posts.json'), 'utf-8')) as Array<Record<string, string>>;
-    return live
-      .map((r) => toPost({ ...r, excerpt: r.excerpt }))
-      .filter((p): p is Post => p !== null);
-  } catch {
-    /* sem instantâneo: tenta a importação antiga */
-  }
-  try {
-    const rows = JSON.parse(fs.readFileSync(path.join(dir, 'posts.json'), 'utf-8')) as Array<Record<string, unknown>>;
-    const images = JSON.parse(fs.readFileSync(path.join(dir, 'post-images.json'), 'utf-8')) as Record<string, string>;
-    return rows
-      .map((r) =>
-        toPost({
-          slug: r.slug as string,
-          title: r.title as string,
-          excerpt: r.excerpt as string,
-          content: r.content as string,
-          category: r.category as string,
-          image: images[r.slug as string],
-          date: r.pubDate ? new Date(r.pubDate as string).toISOString() : '',
-          author: r.author as string,
-        }),
-      )
-      .filter((p): p is Post => p !== null);
-  } catch {
-    return [];
-  }
-}
-
 /** Documentos da base de dados agro que o site online também publica, mas que não são notícias (data/not-news.json). */
 function notNewsSlugs(): Set<string> {
   try {
@@ -374,30 +314,18 @@ function notNewsSlugs(): Set<string> {
   }
 }
 
-export const getAllPosts = cache(async (): Promise<{ posts: Post[]; source: 'supabase' | 'local' }> => {
+/** Só as notícias deste site, lidas da base de dados: sem cópias locais, para nunca entrarem artigos de outro site. */
+export const getAllPosts = cache(async (): Promise<{ posts: Post[] }> => {
   const remote = await fromSupabase();
+  if (!remote) return { posts: [] };
   const excluded = notNewsSlugs();
-  const local = fromLocalData().filter((p) => !excluded.has(p.slug));
-  if (remote) remote.published = remote.published.filter((p) => !excluded.has(p.slug));
-  if (!remote || remote.published.length === 0) {
-    local.sort((a, b) => b.date.localeCompare(a.date));
-    return { posts: local, source: 'local' };
-  }
-
-  // O que está no Supabase manda (é o que o dashboard edita). Notícias antigas sem imagem recebem a do site online
-  // (mesmo slug) e as que só existem no site online continuam visíveis, excepto as que o dashboard já tem em
-  // qualquer estado (ex.: lixo/arquivadas).
-  const localKey = (p: Post) => [p.slug, `t:${normTitle(p.title)}`];
-  const localByKey = new Map(local.flatMap((p) => localKey(p).map((k) => [k, p] as const)));
-  const posts = [
-    ...remote.published.map((p) => ({ ...p, image: p.image || localKey(p).map((k) => localByKey.get(k)?.image).find(Boolean) || '' })),
-    ...local.filter((p) => !localKey(p).some((k) => remote.known.has(k))),
-  ];
+  const keys = (p: Post) => [p.slug, `t:${normTitle(p.title)}`];
+  const posts = remote.published.filter((p) => !excluded.has(p.slug));
   // Artigos da Base que ainda não existem aqui (mesmo slug ou título = a mesma notícia).
-  const have = new Set(posts.flatMap(localKey));
-  posts.push(...remote.base.filter((p) => !localKey(p).some((k) => have.has(k))));
+  const have = new Set(posts.flatMap(keys));
+  posts.push(...remote.base.filter((p) => !keys(p).some((k) => have.has(k))));
   posts.sort((a, b) => b.date.localeCompare(a.date));
-  return { posts, source: 'supabase' };
+  return { posts };
 });
 
 /** Uma notícia por imagem e só com imagem: usado nas homes, onde a foto manda. */
@@ -408,17 +336,17 @@ export function uniqueWithImage(posts: Post[]) {
 
 /** Compatível com a home World Vision (/iniciar). */
 export async function getHomePosts() {
-  const { posts, source } = await getAllPosts();
-  return { posts: uniqueWithImage(posts), source };
+  const { posts } = await getAllPosts();
+  return { posts: uniqueWithImage(posts) };
 }
 
 export async function getPost(slug: string) {
-  const { posts, source } = await getAllPosts();
+  const { posts } = await getAllPosts();
   const wanted = decodeURIComponent(slug);
   const post = posts.find((p) => p.slug === wanted) ?? null;
-  if (!post || post.content || source !== 'supabase') return post;
+  if (!post || post.content) return post;
 
-  // A lista não traz o texto: vai buscar-se só o desta notícia (as do site online já o trazem do instantâneo local).
+  // A lista não traz o texto: vai buscar-se só o desta notícia
   const rows =
     post.origin === 'base'
       ? await querySupabase('noticias_base', `slug=eq.${encodeURIComponent(post.slug)}`, 'content', 1)
@@ -471,22 +399,4 @@ export function longDatePt(iso: string) {
   const d = new Date(iso);
   const month = d.toLocaleDateString('pt-PT', { month: 'long' });
   return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${d.getDate()}, ${d.getFullYear()}`;
-}
-
-/** Página estática (ex.: Contactos): snapshot do site online, com o antigo pages.json como reserva. Conteúdo sanitizado. */
-export function getStaticPage(slug: string): { title: string; content: string } | null {
-  for (const file of ['live-pages.json', 'pages.json']) {
-    try {
-      const pages = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', file), 'utf-8')) as Array<{ slug: string; title: string; content: string }>;
-      const page = pages.find((p) => p.slug === slug);
-      if (page) {
-        // A página Contactos do site online traz um formulário Elementor (sem utilidade aqui): ficam só os contactos.
-        const html = slug === 'contactos' ? page.content.slice(0, page.content.indexOf('</ul>') + 5) || page.content : page.content;
-        return { title: stripTags(page.title), content: cleanContent(html) };
-      }
-    } catch {
-      /* ficheiro em falta: tenta o seguinte */
-    }
-  }
-  return null;
 }

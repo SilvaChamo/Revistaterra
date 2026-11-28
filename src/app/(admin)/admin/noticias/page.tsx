@@ -39,11 +39,9 @@ interface NewsItem {
 
 type CategoryOption = { slug: string; label: string };
 
-/** Mesma regra do site (lib/news-data.ts): é assim que "Sector público" e o antigo "sector-agrario" são a mesma categoria. */
-const slugOf = (value: string | undefined | null) => {
-  const slug = String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return slug === 'entrevsta' ? 'entrevista' : slug === 'sector-agrario' ? 'sector-publico' : slug; // entrevsta: erro de escrita antigo; Sector agrário passou a Sector público
-};
+/** Mesma regra do site (lib/news-data.ts): o endereço (slug) de uma categoria. */
+const slugOf = (value: string | undefined | null) =>
+  String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** Todas as categorias da notícia, a principal primeiro (sem repetições). */
 const itemCategories = (item: { category?: string; categories?: string[] | null }) =>
@@ -163,7 +161,6 @@ export default function NewsAdminPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkAction, setBulkAction] = useState('');
 
-  const [localCopy, setLocalCopy] = useState(false);
   const [page, setPage] = useState(1);
   // Notícias por página: 30 (por defeito), 50, 100, 200 ou todas; a escolha fica guardada neste browser.
   const PER_PAGE_OPTIONS = [10, 30, 50, 100, 200, 0]; // 0 = todas numa única página
@@ -178,13 +175,12 @@ export default function NewsAdminPage() {
     // Já há cópia guardada: mostra-se logo e actualiza-se em segundo plano, sem voltar ao ecrã de espera.
     if (adminCacheGet('news') === undefined) setLoading(true);
     try {
-      // O servidor decide quem pode ver (sessão + permissão) e lê do Supabase; sem Supabase usa a cópia local.
+      // O servidor decide quem pode ver (sessão + permissão) e lê do Supabase.
       const res = await fetch('/api/admin/news/list', { credentials: 'include' });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || `Erro ${res.status} ao carregar notícias.`);
       adminCacheSet('news', body.items || []);
       setNews(body.items || []);
-      setLocalCopy(body.source === 'local');
       setErrorMsg(null);
     } catch (err: any) {
       console.error('Erro ao carregar notícias:', err?.message || err);
@@ -531,16 +527,6 @@ export default function NewsAdminPage() {
         {/* Paginação, na mesma linha dos botões de acção */}
         <div className="ml-auto max-sm:ml-0 max-sm:col-span-2">{topPager}</div>
       </div>
-
-      {localCopy && (
-        <div className="mb-3 flex items-start gap-2 rounded-md border border-[#dba617] bg-[#fcf9e8] px-4 py-3 text-[13px] text-[#50575e]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#dba617]" />
-          <span>
-            A mostrar a <strong>cópia local</strong> das notícias do site: o Supabase recusou o acesso (verifique as chaves em .env.local).
-            Editar, arquivar ou apagar só funciona quando o Supabase responder.
-          </span>
-        </div>
-      )}
 
       {/* Tabela de Artigos */}
       <div className="bg-white border border-[#ccd0d4] rounded-md overflow-hidden">

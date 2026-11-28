@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import { requireAuth } from '@/lib/api-guard';
-import { getAllPosts } from '@/lib/news-data';
 import { hasPermission } from '@/lib/permissions';
 import { sameAuthor } from '@/lib/columnist-utils';
 import { displayNameOf } from '@/lib/display-name';
@@ -39,10 +38,7 @@ async function myAuthorName(userId: string, fallback: string): Promise<string> {
   return data?.user ? displayNameOf(data.user) : fallback;
 }
 
-/**
- * Lista de notícias do painel. Lê do Supabase no servidor (com a sessão do painel a decidir
- * quem pode ver); se o Supabase recusar ou estiver inacessível, mostra a cópia local do site.
- */
+/** Lista de notícias do painel. Lê do Supabase no servidor (com a sessão do painel a decidir quem pode ver). */
 export async function GET(req: NextRequest) {
   const guard = await requireAuth('ler_artigos');
   if ('error' in guard) return guard.error;
@@ -91,17 +87,5 @@ export async function GET(req: NextRequest) {
     console.warn('[admin/news/list] Supabase inacessível:', err instanceof Error ? err.message : err);
   }
 
-  const { posts } = await getAllPosts();
-  const items = posts.map((p) => ({
-    id: p.slug,
-    title: p.title,
-    slug: p.slug,
-    category: p.category,
-    date: p.date,
-    image_url: p.image,
-    status: 'Published',
-    summary: p.excerpt,
-    views: 0,
-  }));
-  return NextResponse.json({ items, source: 'local' });
+  return NextResponse.json({ error: 'Não foi possível ler as notícias da base de dados. Tente de novo.' }, { status: 502 });
 }
