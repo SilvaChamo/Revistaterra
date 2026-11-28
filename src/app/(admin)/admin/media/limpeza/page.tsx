@@ -97,14 +97,11 @@ export default function MediaCleanupPage() {
 
   return (
     <div className="p-6 text-[#2c3338]">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6">
         <div>
           <h1 className="text-2xl font-normal text-[#1d2327]">Limpeza de Media</h1>
           <p className="text-[13px] text-[#50575e]">Veja que fotos estão numa notícia, quais estão repetidas e quais não servem a nenhuma. Eliminar move para o lixo da galeria, de onde se pode restaurar.</p>
         </div>
-        <button onClick={load} className="flex items-center gap-2 rounded-[3px] border border-[#ccd0d4] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#f6f7f7]">
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
-        </button>
       </div>
 
       {error && <p className="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
@@ -115,17 +112,20 @@ export default function MediaCleanupPage() {
         {tab('repetidas', 'Repetidas', repetidas.length)}
         {tab('usadas', 'Em uso', files.length - sem.length)}
         {tab('todas', 'Todas', files.length)}
+        <button onClick={load} className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-[3px] border border-[#ccd0d4] bg-white px-3 text-[13px] font-semibold hover:bg-[#f6f7f7]">
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+        </button>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-3 border border-[#ccd0d4] bg-white p-4 md:flex-row">
-        <div className="relative w-full md:w-80">
-          <input type="text" placeholder="Pesquisar pelo nome..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 w-full rounded-[3px] border border-[#ccd0d4] pl-10 pr-4 text-sm outline-none focus:border-[#047857]" />
-          <Search className="absolute left-3 top-3 h-4 w-4 text-[#50575e]" />
+      <div className="flex flex-col items-center justify-between gap-3 border border-[#ccd0d4] bg-white p-4 md:flex-row md:gap-2 md:p-2 xl:gap-3 xl:p-4">
+        <div className="relative w-full md:min-w-0 md:flex-1 xl:w-80 xl:flex-none">
+          <input type="text" placeholder="Pesquisar pelo nome..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 w-full rounded-[3px] border border-[#ccd0d4] pl-10 pr-4 text-sm outline-none focus:border-[#047857] md:h-8 md:text-[12px] xl:h-10 xl:text-sm" />
+          <Search className="absolute left-3 top-3 h-4 w-4 text-[#50575e] md:top-2 xl:top-3" />
         </div>
-        <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
-          <button onClick={selectExtras} disabled={repetidas.length === 0} className="h-10 whitespace-nowrap rounded-[3px] border border-[#ccd0d4] bg-white px-4 text-sm font-semibold hover:border-[#047857] disabled:opacity-50">Marcar as repetidas a mais</button>
-          <span className="text-sm text-[#50575e]">{selected.size} selecionadas</span>
-          <button onClick={trash} disabled={selected.size === 0 || busy} className="flex h-10 items-center gap-2 rounded-[3px] bg-[#d63638] px-5 text-sm font-bold text-white hover:bg-[#b32d2e] disabled:opacity-50">
+        <div className="flex w-full flex-wrap items-center gap-3 md:w-auto md:shrink-0 md:flex-nowrap md:gap-2 xl:gap-3">
+          <button onClick={selectExtras} disabled={repetidas.length === 0} className="h-10 whitespace-nowrap rounded-[3px] border border-[#ccd0d4] bg-white px-4 text-sm font-semibold hover:border-[#047857] disabled:opacity-50 md:h-8 md:px-2.5 md:text-[12px] xl:h-10 xl:px-4 xl:text-sm">Marcar as repetidas a mais</button>
+          <span className="text-sm text-[#50575e] md:whitespace-nowrap md:text-[12px] xl:text-sm">{selected.size} selecionadas</span>
+          <button onClick={trash} disabled={selected.size === 0 || busy} className="flex h-10 items-center gap-2 rounded-[3px] bg-[#d63638] px-5 text-sm font-bold text-white hover:bg-[#b32d2e] disabled:opacity-50 md:h-8 md:px-2.5 md:text-[12px] xl:h-10 xl:px-5 xl:text-sm">
             <Trash2 className="h-4 w-4" /> {busy ? 'A mover...' : 'Mover para o lixo'}
           </button>
         </div>
