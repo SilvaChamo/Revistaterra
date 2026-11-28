@@ -21,13 +21,26 @@ import {
   ChevronUp,
   ArrowUp,
   ArrowDown,
-  Share2
+  Share2,
+  Crop,
+  RefreshCw,
+  RotateCcw,
+  Trash2
 } from 'lucide-react';
 
 const ESTADOS = [['published', 'Publicar'], ['pending', 'Pendente para revisão'], ['draft', 'Rascunho'], ['archived', 'Arquivar']];
 const ESTADOS_FORA = { scheduled: 'Agendada', trash: 'No lixo' } as Record<string, string>; // só aparecem se a notícia já estiver assim
 const ACCOES = { published: 'Publicar', pending: 'Enviar', draft: 'Guardar', archived: 'Arquivar' } as Record<string, string>;
 
+/** Botão sobre a foto de destaque: só o ícone; ao apontar aparece a palavra que diz o que faz. */
+function BotaoFoto({ label, icon: Icon, onClick, className = 'text-[#1d2327]' }: { label: string; icon: typeof Crop; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className={`group relative flex h-8 w-8 items-center justify-center bg-white shadow-md hover:text-[#047857] ${className}`}>
+      <Icon className="h-4 w-4" />
+      <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap bg-[#1d2327] px-2 py-1 text-[11px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
+    </button>
+  );
+}
 
 // O editor só corre no navegador
 // O editor de texto é pesado: começa a descarregar assim que este ficheiro carrega (antes de o formulário aparecer) e, enquanto
@@ -618,7 +631,15 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             <div className={`p-3 ${collapsed.image ? 'hidden' : ''}`}>
               {formData.image_url ? (
                 <div className="space-y-3">
-                  <img src={formData.image_url} className="w-full h-auto border border-[#ccd0d4]" alt="" />
+                  <div className="relative">
+                    <img src={formData.image_url} className="block w-full h-auto border border-[#ccd0d4]" alt="" />
+                    <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+                      <BotaoFoto label="Substituir" icon={RefreshCw} onClick={() => setIsImageSelectorOpen(true)} />
+                      <BotaoFoto label="Recortar" icon={Crop} onClick={() => setCropOpen(true)} />
+                      {originalImage && <BotaoFoto label="Repor" icon={RotateCcw} onClick={() => { chooseImage({ url: originalImage }); setOriginalImage(null); }} />}
+                      <BotaoFoto label="Eliminar" icon={Trash2} className="text-[#d63638]" onClick={() => { pendingImage.current = null; setImageStatus(''); setOriginalImage(null); setFormData({ ...formData, image_url: '' }); }} />
+                    </div>
+                  </div>
                   <label className="block text-[12px] font-semibold text-[#50575e]">
                     Legenda da foto
                     <textarea
@@ -632,41 +653,6 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                   </label>
                   {imageStatus === 'uploading' && <p className="text-[12px] text-[#50575e]">A enviar para a biblioteca…</p>}
                   {imageStatus === 'failed' && <p className="text-[12px] text-[#d63638]">Não foi possível enviar esta foto para a biblioteca. Escolha-a de novo.</p>}
-                  <button
-                    type="button"
-                    onClick={() => setIsImageSelectorOpen(true)}
-                    className="text-[#2271b1] text-[13px] hover:underline underline-offset-2"
-                  >
-                    Substituir imagem
-                  </button>
-                  <br />
-                  <button
-                    type="button"
-                    onClick={() => setCropOpen(true)}
-                    className="text-[#2271b1] text-[13px] hover:underline underline-offset-2"
-                  >
-                    Recortar imagem
-                  </button>
-                  <br />
-                  {originalImage && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => { chooseImage({ url: originalImage }); setOriginalImage(null); }}
-                        className="text-[#2271b1] text-[13px] hover:underline underline-offset-2"
-                      >
-                        Repor foto original
-                      </button>
-                      <br />
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => { pendingImage.current = null; setImageStatus(''); setOriginalImage(null); setFormData({ ...formData, image_url: '' }); }}
-                    className="text-[#d63638] text-[13px] hover:underline underline-offset-2"
-                  >
-                    Remover imagem
-                  </button>
                 </div>
               ) : (
                 <button
