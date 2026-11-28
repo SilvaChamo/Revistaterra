@@ -42,7 +42,7 @@ export default function HeaderConta({ mobile = false }: { mobile?: boolean }) {
     }
   };
 
-  const grande = 'flex h-9 items-center whitespace-nowrap text-xs font-bold uppercase tracking-wide transition-colors';
+  const grande = 'flex h-9 items-center whitespace-nowrap text-xs lg:text-[10px] min-[1160px]:text-xs font-bold uppercase tracking-wide transition-colors';
   const pad = mobile ? 'px-3' : 'px-4';
 
   if (!conta) {

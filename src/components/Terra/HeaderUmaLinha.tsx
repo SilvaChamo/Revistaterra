@@ -58,16 +58,17 @@ export default function HeaderUmaLinha() {
             <img src="/terra/logo-revista-terra.webp" alt="Revista Terra — A Voz do Agro e Ambiente" width={446} height={220} className={`w-auto transition-[height] duration-300 ${scrolled ? 'h-[40px]' : 'h-[46px] lg:h-[54px]'}`} />
           </Link>
 
+          {/* abaixo de 1160px o menu é mais pequeno, para caber entre a rádio e a temperatura com a largura do separador em trapézio */}
           {/* xl:pt-[10px]: o menu começa por baixo do separador em trapézio da barra de cima, ficando centrado na parte visível da barra */}
           <nav className="hidden items-stretch lg:flex xl:pt-[10px]" aria-label="Menu principal">
             {nav.map((m) => {
               const active = path === m.href;
               return (
-                <Link key={m.href} href={m.href} aria-current={active ? 'page' : undefined} className={`group relative flex items-center px-2.5 text-xs font-bold uppercase transition-colors duration-300 ${scrolled && active ? 'text-white' : active ? 'text-[#9BCB3C]' : 'text-[#064E3B] hover:text-[#9BCB3C]'}`}>
+                <Link key={m.href} href={m.href} aria-current={active ? 'page' : undefined} className={`group relative flex items-center px-1.5 text-[10px] min-[1160px]:px-2.5 min-[1160px]:text-xs font-bold uppercase transition-colors duration-300 ${scrolled && active ? 'text-white' : active ? 'text-[#9BCB3C]' : 'text-[#064E3B] hover:text-[#9BCB3C]'}`}>
                   {/* só o item activo do menu fixo (com scroll) leva o fundo verde */}
                   {scrolled && active && <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: GREEN }} />}
                   {/* o hover é sempre uma linha por baixo do item; no item activo sem scroll a linha fica fixa */}
-                  {!(scrolled && active) && <i aria-hidden className={`pointer-events-none absolute inset-x-2.5 ${scrolled ? 'bottom-2' : 'bottom-4'} h-[3px] origin-left transition-transform duration-200 ${active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} style={{ background: LIME }} />}
+                  {!(scrolled && active) && <i aria-hidden className={`pointer-events-none absolute inset-x-1.5 min-[1160px]:inset-x-2.5 ${scrolled ? 'bottom-2' : 'bottom-4'} h-[3px] origin-left transition-transform duration-200 ${active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} style={{ background: LIME }} />}
                   <span className="relative">{m.label}</span>
                 </Link>
               );

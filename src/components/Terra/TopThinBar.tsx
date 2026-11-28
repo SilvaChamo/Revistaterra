@@ -75,10 +75,10 @@ export default function TopThinBar({ offset = 0 }: { offset?: number }) {
           <button type="button" onClick={radio.toggle} aria-label={radio.playing ? 'Desligar a rádio' : 'Ouvir a rádio'} className="-ml-2 flex h-5 items-center gap-1 border border-white/60 px-1.5 text-[9px] font-bold uppercase tracking-wide transition-colors hover:border-[#9BCB3C] hover:text-[#9BCB3C] sm:-ml-4">{radio.playing ? '❚❚' : '▶'}<span className="hidden sm:inline">{radio.playing ? ' Parar' : ' Ouvir'}</span></button>
         </div>
         {/* separador central, em trapézio, por baixo da barra: morada, e-mail e telemóvel */}
-        {/* lg:w-[690px] é a largura do menu + 24px, para já aparecer do tamanho certo antes da medição. No telemóvel fica por baixo da barra, na margem livre do cabeçalho, e sobe para fora do ecrã com ela. */}
-        <div className="pointer-events-auto absolute left-1/2 top-[36px] flex h-[14px] -translate-x-1/2 items-center justify-center whitespace-nowrap px-3.5 text-[9px] font-normal max-md:mt-[var(--ec-sobe)] md:top-[13px] md:h-[33px] md:text-[10px] lg:w-[690px] xl:text-[11px]" style={{ '--ec-sobe': `${(-offset * 14) / THIN_BAR}px`, width: tabW ?? undefined, background: TOPBAR, color: '#C9FDD8', clipPath: 'polygon(0 0, 100% 0, 100% 70%, calc(100% - 12px) 100%, 12px 100%, 0 70%)' } as CSSProperties}>
-          <span className="hidden lg:inline">Rua da Resistência, Nº 1642, 3º Andar M</span>
-          <span className="mx-2 hidden opacity-60 lg:inline">|</span>
+        {/* lg:w-[546px] e min-[1160px]:w-[690px] são a largura do menu + 24px, para já aparecer do tamanho certo antes da medição. Sem menu (tablet) ocupa o espaço livre entre a rádio e a temperatura, com a morada a partir de 980px. No telemóvel fica por baixo da barra, na margem livre do cabeçalho, e sobe para fora do ecrã com ela. */}
+        <div className="pointer-events-auto absolute left-1/2 top-[36px] flex h-[14px] -translate-x-1/2 items-center justify-center whitespace-nowrap px-3.5 text-[9px] font-normal max-md:mt-[var(--ec-sobe)] md:top-[13px] md:h-[33px] md:text-[10px] md:w-[calc(100%-468px)] md:max-w-[calc(100%-468px)] lg:w-[546px] min-[1160px]:w-[690px] xl:text-[11px]" style={{ '--ec-sobe': `${(-offset * 14) / THIN_BAR}px`, width: tabW ?? undefined, background: TOPBAR, color: '#C9FDD8', clipPath: 'polygon(0 0, 100% 0, 100% 70%, calc(100% - 12px) 100%, 12px 100%, 0 70%)' } as CSSProperties}>
+          <span className="hidden min-[980px]:inline">Rua da Resistência, Nº 1642, 3º Andar M</span>
+          <span className="mx-2 hidden opacity-60 min-[980px]:inline">|</span>
           <a href="mailto:comercial@revistaterra.co.mz" className="transition-colors hover:text-[#9BCB3C]">comercial@revistaterra.co.mz</a>
           <span className="mx-2 opacity-60">|</span>
           <a href="tel:+258821233910" className="transition-colors hover:text-[#9BCB3C]">+258821233910</a>
