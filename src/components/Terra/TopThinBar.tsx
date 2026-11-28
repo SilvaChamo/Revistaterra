@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Search, X } from 'lucide-react';
 import { DARK, DARKER, LIME, TOPBAR, terra } from '@/lib/terra';
 import { SocialGlyph, useSocialLinks } from './SocialProvider';
@@ -40,7 +40,10 @@ export default function TopThinBar({ offset = 0 }: { offset?: number }) {
   useEffect(() => {
     const nav = document.querySelector('header nav[aria-label="Menu principal"]') as HTMLElement | null;
     if (!nav) return;
-    const sync = () => setTabW(nav.getBoundingClientRect().width + 24);
+    const sync = () => {
+      const w = nav.getBoundingClientRect().width;
+      setTabW(w > 0 ? w + 24 : null);
+    };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(nav);
@@ -60,7 +63,7 @@ export default function TopThinBar({ offset = 0 }: { offset?: number }) {
     <div style={{ height: THIN_BAR }}>
     <div className="fixed inset-x-0 top-0 z-[60] text-xs text-white" style={{ height: THIN_BAR, background: TOPBAR, transform: `translateY(-${offset}px)` }}>
       <div className="relative mx-auto flex h-full max-w-[1300px] items-center justify-between gap-3 px-3">
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="relative z-10 flex items-center gap-4 sm:gap-6">
           <Link href="/radio" className="flex items-center gap-3 whitespace-nowrap font-medium transition-colors hover:text-[#9BCB3C]">
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full rounded-full" style={{ background: '#39FF14', animation: 'terra-live 1.4s cubic-bezier(0,0,0.2,1) infinite' }} />
@@ -72,14 +75,15 @@ export default function TopThinBar({ offset = 0 }: { offset?: number }) {
           <button type="button" onClick={radio.toggle} aria-label={radio.playing ? 'Desligar a rádio' : 'Ouvir a rádio'} className="-ml-2 flex h-5 items-center gap-1 border border-white/60 px-1.5 text-[9px] font-bold uppercase tracking-wide transition-colors hover:border-[#9BCB3C] hover:text-[#9BCB3C] sm:-ml-4">{radio.playing ? '❚❚' : '▶'}<span className="hidden sm:inline">{radio.playing ? ' Parar' : ' Ouvir'}</span></button>
         </div>
         {/* separador central, em trapézio, por baixo da barra: morada, e-mail e telemóvel */}
-        <div className="pointer-events-auto absolute left-1/2 top-[13px] hidden h-[33px] -translate-x-1/2 items-center justify-center whitespace-nowrap px-3.5 text-[10px] font-normal md:flex xl:text-[11px]" style={{ width: tabW ?? undefined, background: TOPBAR, color: '#C9FDD8', clipPath: 'polygon(0 0, 100% 0, 100% 70%, calc(100% - 12px) 100%, 12px 100%, 0 70%)' }}>
+        {/* lg:w-[690px] é a largura do menu + 24px, para já aparecer do tamanho certo antes da medição. No telemóvel fica por baixo da barra, na margem livre do cabeçalho, e sobe para fora do ecrã com ela. */}
+        <div className="pointer-events-auto absolute left-1/2 top-[36px] flex h-[14px] -translate-x-1/2 items-center justify-center whitespace-nowrap px-3.5 text-[9px] font-normal max-md:mt-[var(--ec-sobe)] md:top-[13px] md:h-[33px] md:text-[10px] lg:w-[690px] xl:text-[11px]" style={{ '--ec-sobe': `${(-offset * 14) / THIN_BAR}px`, width: tabW ?? undefined, background: TOPBAR, color: '#C9FDD8', clipPath: 'polygon(0 0, 100% 0, 100% 70%, calc(100% - 12px) 100%, 12px 100%, 0 70%)' } as CSSProperties}>
           <span className="hidden lg:inline">Rua da Resistência, Nº 1642, 3º Andar M</span>
           <span className="mx-2 hidden opacity-60 lg:inline">|</span>
           <a href="mailto:comercial@revistaterra.co.mz" className="transition-colors hover:text-[#9BCB3C]">comercial@revistaterra.co.mz</a>
           <span className="mx-2 opacity-60">|</span>
           <a href="tel:+258821233910" className="transition-colors hover:text-[#9BCB3C]">+258821233910</a>
         </div>
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="relative z-10 flex items-center gap-3 sm:gap-4">
           <MiniTemp />
           <div className="flex items-center">
             {social.map((s) => (
