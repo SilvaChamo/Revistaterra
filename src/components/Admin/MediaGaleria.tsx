@@ -98,7 +98,7 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
           key={t.id}
           type="button"
           onClick={() => { setSource(t.id); setPasta(''); }}
-          className={`h-8 shrink-0 whitespace-nowrap rounded-[3px] border px-1.5 text-[10px] sm:px-2 sm:text-xs 2xl:px-3 2xl:text-sm ${source === t.id ? 'border-[#047857] bg-[#047857] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
+          className={`h-8 shrink-0 whitespace-nowrap rounded-[3px] border px-1.5 text-[10px] sm:px-2 sm:text-xs md:px-1.5 md:text-[11px] xl:px-2 xl:text-xs 2xl:px-3 2xl:text-sm ${source === t.id ? 'border-[#047857] bg-[#047857] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
         >
           <span className="2xl:hidden">{t.short}</span>
           <span className="hidden 2xl:inline">{t.label}</span>

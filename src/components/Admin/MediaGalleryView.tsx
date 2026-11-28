@@ -525,9 +525,9 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
         <>
         {/* Header Estilo WP */}
         <div className="pt-0 pb-4 max-md:pb-0">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 max-md:gap-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:gap-y-1 md:flex-nowrap max-md:w-full">
-            <h1 className="whitespace-nowrap text-2xl font-normal">{title}</h1>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-2 xl:gap-4 max-md:gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:gap-y-1 md:flex-nowrap md:gap-x-2 xl:gap-x-4 max-md:w-full">
+            <h1 className="whitespace-nowrap text-2xl font-normal md:text-lg xl:text-2xl">{title}</h1>
             <div className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2 max-md:w-full max-md:overflow-visible">
             {/* O botão está sempre na linha; fica inutilizado onde não serve (arquivo fora da pasta e fotos partilhadas). */}
             <label
@@ -593,14 +593,14 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
             </div>
           </div>
 
-          <div className="flex items-center gap-2 max-md:w-full">
-          <div className="relative max-md:flex-1">
+          <div className="flex items-center gap-2 md:min-w-0 md:flex-1 md:justify-end max-md:w-full">
+          <div className="relative md:min-w-0 md:flex-1 xl:flex-none max-md:flex-1">
             <input 
               type="text" 
               placeholder="Procurar itens multimédia..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 max-md:h-9 max-md:text-[13px] pl-8 pr-2 border-[#ccd0d4] rounded-[3px] text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857] w-40 lg:w-48 2xl:w-64 max-md:w-full"
+              className="h-8 max-md:h-9 max-md:text-[13px] pl-8 pr-2 border-[#ccd0d4] rounded-[3px] text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857] w-40 md:w-full md:text-[12px] xl:w-48 xl:text-sm 2xl:w-64 max-md:w-full"
             />
             <Search className="absolute left-2.5 top-2 max-md:top-2.5 w-3.5 h-3.5 text-[#50575e]" />
           </div>
@@ -660,7 +660,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </button>
 
               <AdminSelect 
-                className="ml-2 max-md:ml-0 h-8 max-md:min-w-[130px] max-md:flex-1 text-sm border-[#ccd0d4] rounded-md bg-white px-2"
+                className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-8 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={fileTypeFilter}
                 onChange={(e) => {
                   if (e.target.value.startsWith('zip:')) onPickZip?.(e.target.value.slice(4)); // descompacta na página; o filtro fica como estava
@@ -681,7 +681,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </AdminSelect>
               
               <AdminSelect 
-                className="h-8 max-md:min-w-[130px] max-md:flex-1 text-sm border-[#ccd0d4] rounded-md bg-white px-2"
+                className="h-8 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
               >
@@ -696,7 +696,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               {!isBulkMode ? (
                 <button 
                   onClick={() => setIsBulkMode(true)}
-                  className="ml-2 max-md:ml-0 h-8 px-4 max-sm:px-2 text-sm max-sm:text-[12px] font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
+                  className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-8 px-4 md:px-2.5 xl:px-4 max-sm:px-2 text-sm md:text-[12px] xl:text-sm max-sm:text-[12px] font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
                 >
                   Selecção em massa
                 </button>
@@ -733,8 +733,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 </div>
               )}
               {/* Paginação Superior */}
-              <div className="ml-auto flex items-center gap-2 max-sm:gap-1 text-[13px] max-sm:text-[12px] text-[#50575e] whitespace-nowrap">
-                <span className="max-[374px]:hidden">{folderList ? folderList.length : filteredFiles.length} itens</span>
+              <div className="ml-auto flex items-center gap-2 md:gap-1 xl:gap-2 max-sm:gap-1 text-[13px] md:text-[12px] xl:text-[13px] max-sm:text-[12px] text-[#50575e] whitespace-nowrap">
+                <span className="max-[374px]:hidden md:max-lg:hidden">{folderList ? folderList.length : filteredFiles.length} itens</span>
                 <div className="flex items-center gap-1 ml-2 max-sm:ml-0">
                   <button 
                     disabled={currentPage === 1}
