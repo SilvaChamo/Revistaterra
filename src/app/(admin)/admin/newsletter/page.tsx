@@ -10,9 +10,8 @@ import NewsletterAds from '@/components/Admin/NewsletterAds';
 import Paginacao from '@/components/Paginacao';
 
 type Subscriber = { id: string; email: string; created_at: string };
-type QueueItem = { slug: string; title: string; category: string; date: string; image: string | null; excerpt: string };
 type SendRecord = { at: string; recipients: number; sent: number; failed: number; news: number; posts?: AgendaItem['posts']; ads?: string[] };
-type Summary = { subscribers: Subscriber[]; queue: QueueItem[]; schedules: AgendaItem[]; lastSentAt: string | null; history: SendRecord[]; smtp: boolean };
+type Summary = { subscribers: Subscriber[]; queue: AgendaItem['posts']; schedules: AgendaItem[]; lastSentAt: string | null; history: SendRecord[]; smtp: boolean };
 
 const PAGE_SIZE = 50;
 const fmt = (iso: string) => new Date(iso).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Maputo' });
@@ -265,7 +264,8 @@ export default function NewsletterPage() {
             <>
           {/* Fila: notícias novas que seguem na próxima newsletter */}
           <div className={data.queue.length === 0 && data.schedules.some((x) => x.status === 'pending') ? 'hidden' : 'mb-6'}>
-            <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
+            <div className="mb-3 flex flex-wrap items-center justify-end gap-3 max-sm:flex-col max-sm:items-stretch">
+              {data.queue.length > 0 && <h3 className="mr-auto font-normal text-[#1d2327] max-sm:mr-0"><span className="font-bold max-sm:block">Fila para o envio das 20h:</span> <span className="max-sm:block">{data.queue.length} {data.queue.length === 1 ? 'notícia' : 'notícias'}</span></h3>}
               {confirmSend ? (
                 <div className="flex items-center gap-2 text-[13px]">
                   <span>Enviar já a {data.subscribers.length} subscritores?</span>
@@ -285,28 +285,7 @@ export default function NewsletterPage() {
             {data.queue.length === 0 ? (
               data.schedules.some((x) => x.status === 'pending') ? null : <div className="rounded-lg border border-[#ccd0d4] bg-white p-6 text-center text-[13px] text-[#50575e]">Sem notícias novas desde o último envio.</div>
             ) : (
-              <ul className="grid grid-flow-dense gap-4 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
-                {data.queue.map((n, idx) => (
-                  <li key={n.slug} className={idx === 0 && data.queue.length > 2 ? 'sm:col-span-2 sm:row-span-2' : ''}>
-                    <a
-                      href={`/noticias/${n.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex h-full flex-col overflow-hidden rounded-lg border border-[#ccd0d4] bg-white hover:border-[#047857] hover:shadow-md"
-                    >
-                      <div className={`relative w-full overflow-hidden bg-[#e5e7e9] ${idx === 0 && data.queue.length > 2 ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
-                        {n.image && <img src={n.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                      </div>
-                      <div className="flex flex-1 flex-col p-3">
-                        <span className="text-[11px] uppercase tracking-wide text-[#047857]">{n.category}</span>
-                        <span className={`mt-1 line-clamp-3 leading-snug text-[#1d2327] group-hover:text-[#047857] ${idx === 0 && data.queue.length > 2 ? 'text-[19px]' : 'text-[15px]'}`}>{n.title}</span>
-                        {idx === 0 && data.queue.length > 2 && n.excerpt && <span className="mt-2 line-clamp-3 text-[13px] text-[#50575e]">{n.excerpt}</span>}
-                        <span className="mt-auto pt-2 text-[12px] text-[#50575e]">{fmt(n.date)}</span>
-                      </div>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <EmailPreview item={{ id: 'fila', at: '', slugs: data.queue.map((n) => n.slug), status: 'pending', posts: data.queue }} editable={false} onRemove={() => {}} onMove={() => {}} />
             )}
           </div>
 
