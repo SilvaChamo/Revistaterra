@@ -630,8 +630,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
 
         {/* Toolbar de Filtros - AGORA FIXA */}
         <div className="ec-sticky-bar sticky z-40 bg-[#f0f0f1] pt-4 pb-4 max-md:py-2">
-          <div className="flex flex-col md:flex-row items-center justify-between bg-white border border-[#ccd0d4] p-2 gap-2 shadow-sm">
-            <div className="flex flex-wrap items-center gap-2 max-md:w-full">
+          <div className="flex flex-wrap items-center bg-white border border-[#ccd0d4] p-2 gap-2 shadow-sm">
               {isBulkMode && (
                 <input 
                   type="checkbox" 
@@ -692,10 +691,12 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 ))}
               </AdminSelect>
 
+              {/* A selecção em massa e a paginação andam juntas: sem espaço ao lado dos filtros, descem as duas para a mesma linha. */}
+              <div className="flex grow flex-wrap items-center justify-between gap-2">
               {!isBulkMode ? (
                 <button 
                   onClick={() => setIsBulkMode(true)}
-                  className="ml-2 max-md:ml-0 h-8 px-4 text-sm font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
+                  className="ml-2 max-md:ml-0 h-8 px-4 max-sm:px-2 text-sm max-sm:text-[12px] font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
                 >
                   Selecção em massa
                 </button>
@@ -731,13 +732,10 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   </button>
                 </div>
               )}
-            </div>
-
-            <div className="flex items-center gap-4 flex-wrap justify-center">
               {/* Paginação Superior */}
-              <div className="flex items-center gap-2 text-[13px] text-[#50575e] whitespace-nowrap">
-                <span>{folderList ? folderList.length : filteredFiles.length} itens</span>
-                <div className="flex items-center gap-1 ml-2">
+              <div className="ml-auto flex items-center gap-2 max-sm:gap-1 text-[13px] max-sm:text-[12px] text-[#50575e] whitespace-nowrap">
+                <span className="max-[374px]:hidden">{folderList ? folderList.length : filteredFiles.length} itens</span>
+                <div className="flex items-center gap-1 ml-2 max-sm:ml-0">
                   <button 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
@@ -745,7 +743,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <span className="px-2 font-medium">
+                  <span className="px-2 max-sm:px-1 font-medium">
                     {currentPage} <span className="font-normal text-gray-400">de</span> {totalPages || 1}
                   </span>
                   <button 
