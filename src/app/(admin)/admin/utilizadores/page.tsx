@@ -140,13 +140,13 @@ export default function UsersAdminPage() {
       {/* Barra de ferramentas */}
       <div className="flex flex-wrap items-center justify-between gap-4 md:flex-nowrap md:gap-2 min-[1500px]:gap-4 mb-4">
         <div className="flex flex-wrap items-center gap-2 md:min-w-0 md:flex-nowrap md:gap-1.5 min-[1500px]:gap-2 max-md:grid max-md:w-full max-md:grid-cols-[minmax(0,1fr)_auto]">
-          <select className="h-8 md:w-40 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857]">
+          <select className="h-8 md:w-36 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857]">
             <option>Ações por lotes</option>
             <option>Eliminar</option>
             <option>Enviar reposição de palavra-passe</option>
           </select>
           <button className="h-8 px-3 border border-[#ccd0d4] rounded-[3px] bg-white text-sm md:px-2 md:text-[12px] min-[1500px]:px-3 min-[1500px]:text-sm max-md:h-11 font-semibold hover:bg-[#f6f7f7]">Aplicar</button>
-          <select className="h-8 md:w-40 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2 md:ml-0 min-[1500px]:ml-2 max-md:ml-0">
+          <select className="h-8 md:w-44 md:min-w-0 md:text-[12px] min-[1500px]:w-auto min-[1500px]:text-sm max-md:w-full max-md:min-w-0 border-[#ccd0d4] rounded-[3px] text-sm bg-white px-2 outline-none focus:border-[#047857] ml-2 md:ml-0 min-[1500px]:ml-2 max-md:ml-0">
             <option>Mudar papel para...</option>
             {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
