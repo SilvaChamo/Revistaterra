@@ -8,6 +8,7 @@ import { isUuid } from '@/lib/api-guard';
 import { normalizeSpaces } from '@/lib/normalize-spaces';
 import { siteAccess } from '@/lib/site-accounts';
 import { checkNewsText } from '@/lib/news-limits';
+import { newsStatus } from '@/lib/news-status';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -124,14 +125,8 @@ export async function POST(request: Request) {
     if (typeof payload.content === 'string') payload.content = normalizeSpaces(payload.content);
     if (payload.image_caption !== undefined) payload.image_caption = String(payload.image_caption ?? '').trim().slice(0, 300);
     payload.site_id = SITE_ID;
-    if (canPublish) {
-      if (data.featured !== undefined) payload.featured = !!data.featured;
-      // Editor e admin publicam: o que gravam vai logo ao site público, nunca para revisão.
-      payload.status = 'published';
-    } else {
-      // Contribuidores não publicam nem destacam: a notícia fica a aguardar revisão.
-      payload.status = 'pending';
-    }
+    // Só quem publica destaca; o estado decide-se mais abaixo (src/lib/news-status.ts).
+    if (canPublish && data.featured !== undefined) payload.featured = !!data.featured;
 
     // Nome de exibição do autor, segundo as preferências do utilizador autenticado.
     // O acesso de emergência não tem conta no Supabase (id sem formato UUID): fica sem author_id.
@@ -165,16 +160,16 @@ export async function POST(request: Request) {
       if (!isColumnist && opinionIn(payload.category, payload.categories) && !opinionIn(current?.category, current?.categories)) {
         return NextResponse.json({ error: NOT_OPINION_MSG }, { status: 400 });
       }
-      // Editar não "desarquiva" nem tira do lixo/rascunho: nesses casos mantém-se o estado actual.
-      if (canPublish) {
-        if (['trash', 'archived', 'draft'].includes(String(current?.status ?? '').toLowerCase())) delete updatePayload.status;
-      }
+      const state = newsStatus(data.status, canPublish, current?.status);
+      if ('error' in state) return NextResponse.json({ error: state.error }, { status: state.code });
+      if (state.status) updatePayload.status = state.status;
       // O autor é quem criou a notícia: editar nunca muda a assinatura (author_name e author_id não se tocam).
 
       const { data: updateData, error, warning } = await saveWithColumnFallback(
         (body) => supabaseAdmin.from('news').update(body).eq('id', id).eq('site_id', SITE_ID).select(),
         updatePayload,
-        canPublish ? [] : ['status'],
+        // Sem a coluna, um rascunho ficaria publicado sem aviso: só a publicação passa sem ela.
+        state.status && state.status !== 'published' ? ['status'] : [],
       );
 
       if (error) throw error;
@@ -184,8 +179,11 @@ export async function POST(request: Request) {
       if (!isColumnist && opinionIn(payload.category, payload.categories)) {
         return NextResponse.json({ error: NOT_OPINION_MSG }, { status: 400 });
       }
+      const state = newsStatus(data.status, canPublish);
+      if ('error' in state) return NextResponse.json({ error: state.error }, { status: state.code });
       const insertPayload: any = { 
         ...payload, 
+        status: state.status,
         author_name: finalAuthorName 
       };
       if (finalAuthorId) {
@@ -195,7 +193,7 @@ export async function POST(request: Request) {
       const { data: insertData, error, warning } = await saveWithColumnFallback(
         (body) => supabaseAdmin.from('news').insert([body]).select(),
         insertPayload,
-        canPublish ? [] : ['status'],
+        state.status !== 'published' ? ['status'] : [],
       );
 
       if (error) throw error;

@@ -11,6 +11,8 @@ import dynamic from 'next/dynamic';
 import Spinner from '@/components/Common/Spinner';
 import { TITLE_MAX } from '@/lib/news-limits';
 import { DEFAULT_CATEGORIES } from '@/lib/site-categories';
+import { hasPermission } from '@/lib/permissions';
+import AdminSelect from '@/components/Admin/AdminSelect';
 import {
   ImageIcon,
   Key,
@@ -21,6 +23,11 @@ import {
   ArrowDown,
   Share2
 } from 'lucide-react';
+
+const ESTADOS = [['published', 'Publicar'], ['pending', 'Pendente para revisão'], ['draft', 'Rascunho'], ['archived', 'Arquivar']];
+const ESTADOS_FORA = { scheduled: 'Agendada', trash: 'No lixo' } as Record<string, string>; // só aparecem se a notícia já estiver assim
+const ACCOES = { published: 'Publicar', pending: 'Enviar', draft: 'Guardar', archived: 'Arquivar' } as Record<string, string>;
+
 
 // O editor só corre no navegador
 // O editor de texto é pesado: começa a descarregar assim que este ficheiro carrega (antes de o formulário aparecer) e, enquanto
@@ -144,8 +151,18 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     featured: false,
     image_url: '',
     image_caption: '',
-    date: new Date().toISOString()
+    date: new Date().toISOString(),
+    estado: '' // escolhido no selector; vazio = o de origem
   });
+
+  // Estado da notícia: o selector começa no estado actual; quem não publica começa em «Pendente para revisão» e não tem «Publicar».
+  const canPublish = hasPermission(authUser?.role ?? '', 'publicar_artigos');
+  const currentStatus = isEdit ? String(initialData?.status || 'published').toLowerCase() : '';
+  const status = formData.estado || (canPublish ? currentStatus || 'published' : 'pending');
+  const estados = ESTADOS.filter(([v]) => canPublish || v !== 'published');
+  if (!estados.some(([v]) => v === status)) estados.push([status, ESTADOS_FORA[status] ?? status]);
+  const estadoNome = estados.find(([v]) => v === status)?.[1];
+  const accao = isEdit && status === currentStatus ? 'Atualizar' : ACCOES[status] ?? 'Atualizar';
 
   // Ao ir à galeria escolher uma foto sai-se desta página: guarda-se o que já está escrito e repõe-se ao voltar.
   const saveDraft = () => {
@@ -337,6 +354,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
           ...formData,
           ...(isColumnist ? { category: 'Opinião', categories: ['opiniao'], featured: false } : {}),
           image_url: imageUrl,
+          status: authUser ? status : undefined,
           isEdit,
           site_id: SITE_ID,
           author_id: currentUser?.id || authUser?.id || null
@@ -353,7 +371,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
       // A notícia já está no site. Partilhar nas redes é um passo à parte: se falhar, a publicação não se desfaz.
       let socialText = '';
       const savedId = (result.data?.[0]?.id as string | undefined) || newsId;
-      if (socialPick.length > 0 && savedId) {
+      if (status === 'published' && socialPick.length > 0 && savedId) {
         try {
           const sres = await fetch('/api/admin/news/share', {
             method: 'POST',
@@ -432,7 +450,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
         <div className="w-full lg:w-[280px] flex flex-col gap-5">
 
           {/* Publish Box */}
-          <div style={cardPosition('publish')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
+          <div style={cardPosition('publish')} className="bg-white border border-[#ccd0d4] rounded-[8px] shadow-sm">
             <CollapsibleHeader title="Publicar" open={!collapsed.publish} onToggle={() => toggleCard('publish')} onUp={moveCard('publish', -1)} onDown={moveCard('publish', 1)} />
             {/* Recolhido, só fica o botão de guardar */}
             <div className={`p-3 bg-white ${collapsed.publish ? 'hidden' : ''}`}>
@@ -453,8 +471,11 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
 
               <div className="space-y-2.5 text-[13px] text-[#50575e] mb-4">
                 <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-gray-400" />
-                  <span>Estado: <strong>{isEdit ? 'Publicado' : 'Rascunho'}</strong></span>
+                  <Key className="w-4 h-4 shrink-0 text-gray-400" />
+                  <span>Estado:</span>
+                  <AdminSelect aria-label="Estado" value={status} onChange={(e) => setFormData((prev) => ({ ...prev, estado: e.target.value }))} className="min-w-0 flex-1 h-8 !gap-1 px-1.5 text-[12px]">
+                    {estados.map(([v, nome]) => <option key={v} value={v}>{nome}</option>)}
+                  </AdminSelect>
                 </div>
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-gray-400" />
@@ -485,7 +506,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                 disabled={loading}
                 className="h-9 px-6 bg-[#047857] text-white text-[14px] font-medium rounded-[4px] hover:bg-[#065f46] disabled:opacity-50"
               >
-                {loading ? 'A guardar...' : (isEdit ? 'Atualizar' : 'Publicar')}
+                {loading ? 'A guardar...' : accao}
               </button>
               <button
                 type="button"
@@ -670,9 +691,9 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             disabled={loading}
             className="shrink-0 px-6 py-3 bg-[#047857] text-white text-[15px] font-medium rounded-[4px] hover:bg-[#065f46] disabled:opacity-50"
           >
-            {loading ? 'A guardar...' : (isEdit ? 'Atualizar' : 'Publicar')}
+            {loading ? 'A guardar...' : accao}
           </button>
-          <span className="ml-auto min-w-0 truncate text-[13px] text-[#50575e]">{isEdit ? 'Publicado' : 'Rascunho'}</span>
+          <span className="ml-auto min-w-0 truncate text-[13px] text-[#50575e]">{estadoNome}</span>
         </div>
       </form>
 

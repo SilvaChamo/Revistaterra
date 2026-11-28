@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const { newsStatus } = await import('../src/lib/news-status.ts');
+
+test('quem publica escolhe os quatro estados, guardados como as listas os lêem', () => {
+  for (const [pedido, gravado] of [['published', 'published'], ['pending', 'pending'], ['draft', 'Draft'], ['archived', 'Archived']]) {
+    assert.deepEqual(newsStatus(pedido, true, 'Draft'), { status: gravado });
+  }
+});
+
+test('quem não publica nunca põe a notícia no ar', () => {
+  for (const pedido of ['published', 'Published', 'PUBLISHED']) assert.equal(newsStatus(pedido, false).code, 403);
+  assert.deepEqual(newsStatus(undefined, false), { status: 'pending' });
+  assert.deepEqual(newsStatus('draft', false), { status: 'Draft' });
+  assert.deepEqual(newsStatus('archived', false), { status: 'Archived' });
+  assert.equal(newsStatus('scheduled', false, 'scheduled').code, 400);
+});
+
+test('sem escolha, rascunho, arquivo e lixo mantêm-se', () => {
+  for (const actual of ['Draft', 'Archived', 'Trash']) assert.deepEqual(newsStatus(undefined, true, actual), {});
+  assert.deepEqual(newsStatus(undefined, true, 'pending'), { status: 'published' });
+});
+
+test('estados fora da lista só se mantêm se já forem os da notícia', () => {
+  assert.deepEqual(newsStatus('trash', true, 'Trash'), {});
+  assert.deepEqual(newsStatus('scheduled', true, 'scheduled'), {});
+  assert.equal(newsStatus('trash', true, 'published').code, 400);
+  assert.equal(newsStatus('toString', true).code, 400);
+  assert.equal(newsStatus('', true).code, 400);
+});
