@@ -247,7 +247,7 @@ export default function NewsletterPage() {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`relative -mb-px h-10 rounded-t-md border border-b-0 px-4 text-[14px] ${tab === key ? 'z-10 border-[#ccd0d4] bg-white text-[#1d2327]' : 'border-transparent text-[#50575e] hover:text-[#047857]'}`}
+                className={`relative -mb-px h-10 whitespace-nowrap rounded-t-md border border-b-0 px-2 text-[11px] lg:px-2.5 lg:text-[12px] min-[1160px]:px-4 min-[1160px]:text-[14px] ${tab === key ? 'z-10 border-[#ccd0d4] bg-white text-[#1d2327]' : 'border-transparent text-[#50575e] hover:text-[#047857]'}`}
               >
                 {label}
               </button>
