@@ -505,11 +505,11 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
               </div>
             </div>
 
-            <div className={`p-3 bg-[#f6f7f7] flex items-center justify-between ${collapsed.publish ? '' : 'border-t border-[#ccd0d4]'}`}>
+            <div className={`p-3 bg-[#f6f7f7] flex gap-2 ${collapsed.publish ? '' : 'border-t border-[#ccd0d4]'}`}>
               <button
                 type="submit"
                 disabled={loading}
-                className="h-9 px-6 bg-[#047857] text-white text-[14px] font-medium rounded-[4px] hover:bg-[#065f46] disabled:opacity-50"
+                className="h-9 flex-1 px-1 whitespace-nowrap bg-[#047857] text-white text-[12px] font-medium rounded-[4px] hover:bg-[#065f46] disabled:opacity-50"
               >
                 {loading ? 'A guardar...' : accao}
               </button>
@@ -517,7 +517,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                 type="button"
                 disabled={loading}
                 onClick={() => router.push('/admin/noticias')}
-                className="h-9 px-5 bg-white border border-[#ccd0d4] text-[#50575e] text-[14px] font-medium rounded-[4px] hover:bg-[#f0f0f1] disabled:opacity-50"
+                className="h-9 flex-1 px-1 bg-white border border-[#ccd0d4] text-[#50575e] text-[12px] font-medium rounded-[4px] hover:bg-[#f0f0f1] disabled:opacity-50"
               >
                 Cancelar
               </button>
