@@ -6,6 +6,7 @@ import data from '@/data/terra.json';
 import type { Card } from '@/lib/terra';
 import { lerLinha, loadExclusivas } from '@/lib/assinaturas';
 import { comDestaque, EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
+import { fotoNitida } from '@/lib/foto-nitida';
 
 const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID || 'revistaterra';
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -136,7 +137,9 @@ export function cleanContent(html: string) {
       a: (tag, attribs) => ({ tagName: 'a', attribs: { ...attribs, rel: 'noopener noreferrer', target: '_blank' } }),
       // Fotos antigas (do WordPress) trazem alignleft/alignright e a largura em píxeis: lêem-se como o editor as lê (percentagem do texto).
       img: (tag, attribs) => {
-        const { class: cls = '', style: _style, ...rest } = attribs;
+        const { class: cls = '', style: _style, srcset, ...rest } = attribs;
+        // Só com largura indicada: sem ela, a foto maior passava a ocupar mais espaço do que antes.
+        if (rest.width && rest.src) rest.src = fotoNitida(rest.src, srcset);
         const side = /\balignleft\b/.test(cls) ? 'left' : /\balignright\b/.test(cls) ? 'right' : /\baligncenter\b/.test(cls) ? 'center' : '';
         if (!side) return { tagName: 'img', attribs: rest };
         if (side === 'center') return { tagName: 'img', attribs: { ...rest, class: 'ec-img-center' } };
