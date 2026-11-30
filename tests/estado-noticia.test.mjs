@@ -41,3 +41,13 @@ test('do lixo volta ao estado anterior; sem ele, a rascunho', async () => {
   assert.equal(restoredStatus('pending'), 'pending');
   for (const v of [undefined, null, '', 'Trash', 'toString']) assert.equal(restoredStatus(v), 'Draft');
 });
+
+test('as redes vêm marcadas só na primeira publicação', async () => {
+  const { redesMarcadas } = await import('../src/lib/news-status.ts');
+  const redes = ['facebook', 'threads'];
+  for (const estado of ['', 'draft', 'pending', 'scheduled']) assert.deepEqual(redesMarcadas(redes, ['threads'], estado), ['facebook']);
+  for (const estado of ['published', 'Archived']) {
+    assert.deepEqual(redesMarcadas(redes, [], estado), []);
+    assert.deepEqual(redesMarcadas(redes, ['threads'], estado), ['threads']);
+  }
+});

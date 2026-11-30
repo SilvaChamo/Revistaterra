@@ -15,6 +15,15 @@ export function restoredStatus(previous: unknown): string {
   return Object.hasOwn(STORED, key) ? STORED[key] : 'Draft';
 }
 
+/**
+ * Redes marcadas no editor: na primeira publicação vão todas, salvo as que se desmarcarem; numa notícia que já esteve
+ * no ar (publicada ou arquivada) não vai nenhuma, salvo as que se marcarem. `mexidas` são as que o utilizador trocou.
+ */
+export function redesMarcadas<T>(disponiveis: T[], mexidas: T[], estadoActual: string): T[] {
+  const jaEsteveNoAr = ['published', 'archived'].includes(estadoActual.toLowerCase());
+  return disponiveis.filter((n) => mexidas.includes(n) === jaEsteveNoAr);
+}
+
 /** Estado a gravar numa notícia. Sem `status` na resposta, fica o que lá está. */
 export function newsStatus(asked: unknown, canPublish: boolean, current?: unknown): Decision {
   const now = String(current ?? '').toLowerCase();

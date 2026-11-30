@@ -31,6 +31,8 @@ interface Props {
   networks: SocialInfo[];
   metricool: MetricoolInfo;
   picked: SocialNet[];
+  /** Notícia que já esteve no ar: as redes vêm desmarcadas. */
+  jaPublicada: boolean;
   onToggle: (n: SocialNet) => void;
   onActivate: (n: SocialNet) => void;
   busy: SocialNet | null;
@@ -38,7 +40,7 @@ interface Props {
 }
 
 /** Corpo do card «Redes sociais»: as activas (com a cor da rede) para escolher e as inactivas (desfocadas) para activar. */
-export default function SocialNetworks({ networks, metricool, picked, onToggle, onActivate, busy, canConfigure }: Props) {
+export default function SocialNetworks({ networks, metricool, picked, jaPublicada, onToggle, onActivate, busy, canConfigure }: Props) {
   const activas = networks.filter(isActive);
   // Os Reels não passam pela Metricool: sem os dados da Página não há o que activar.
   const inactivas = networks.filter((n) => !isActive(n) && (n.network !== 'reels' || n.configured));
@@ -94,7 +96,7 @@ export default function SocialNetworks({ networks, metricool, picked, onToggle, 
             <Share2 className="h-3.5 w-3.5 shrink-0" /> Ligar a Metricool ao site
           </a>
         )}
-        {activas.length > 0 && <p className="text-[#646970]">Ao publicar, a notícia segue para as redes marcadas. Uma falha numa rede nunca impede a publicação no site.</p>}
+        {activas.length > 0 && <p className="text-[#646970]">{jaPublicada ? 'Notícia já publicada: marque as redes para onde a quer enviar.' : 'Ao publicar, a notícia segue para as redes marcadas.'} Uma falha numa rede nunca impede a publicação no site.</p>}
       </div>
     </>
   );

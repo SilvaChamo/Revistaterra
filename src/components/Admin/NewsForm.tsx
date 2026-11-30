@@ -14,6 +14,7 @@ import { TITLE_MAX } from '@/lib/news-limits';
 import { DEFAULT_CATEGORIES } from '@/lib/site-categories';
 import type { Recorte } from '@/lib/news-extras';
 import { hasPermission } from '@/lib/permissions';
+import { redesMarcadas } from '@/lib/news-status';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import SocialNetworks, { SOCIAL_LABEL, isActive, type SocialNet, type SocialInfo, type MetricoolInfo } from '@/components/Admin/SocialNetworks';
 import {
@@ -302,9 +303,9 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     setAddingCategory(false);
   };
 
-  // Redes sociais: só quem pode publicar as vê. Todas as activas vão marcadas, salvo as que já receberam esta notícia ou se desmarcarem.
+  // Redes sociais: só quem pode publicar as vê. As que já receberam esta notícia não se repetem; as outras activas vêm marcadas só na primeira publicação.
   const [social, setSocial] = useState<{ networks: SocialInfo[]; metricool: MetricoolInfo } | null>(null);
-  const [socialSkip, setSocialSkip] = useState<SocialNet[]>([]);
+  const [socialFlip, setSocialFlip] = useState<SocialNet[]>([]);
   const [activating, setActivating] = useState<SocialNet | null>(null);
   const newsId = isEdit ? (initialData?.id as string | undefined) : undefined;
   const loadSocial = useCallback(async (fresh = false) => {
@@ -323,15 +324,15 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, [loadSocial]);
-  const socialPick = (social?.networks ?? []).filter((n) => isActive(n) && !n.shared && !socialSkip.includes(n.network)).map((n) => n.network);
-  const toggleSocial = (n: SocialNet) => setSocialSkip((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
+  const socialPick = redesMarcadas((social?.networks ?? []).filter((n) => isActive(n) && !n.shared).map((n) => n.network), socialFlip, currentStatus);
+  const toggleSocial = (n: SocialNet) => setSocialFlip((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
   const activateSocial = async (n: SocialNet) => {
     setActivating(n);
     try {
       const res = await fetch('/api/admin/redes-sociais', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [n]: true }) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || 'Erro ao activar a rede.');
-      setSocialSkip((p) => p.filter((x) => x !== n));
+      setSocialFlip((p) => p.filter((x) => x !== n));
       await loadSocial();
     } catch (e: any) {
       alert(e.message);
@@ -558,6 +559,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                   networks={social.networks}
                   metricool={social.metricool}
                   picked={socialPick}
+                  jaPublicada={['published', 'archived'].includes(currentStatus)}
                   onToggle={toggleSocial}
                   onActivate={activateSocial}
                   busy={activating}
