@@ -37,7 +37,7 @@ export default async function Artigo({ params }: { params: Promise<{ slug: strin
             {post.image_url && (
               <figure className="relative">
                 <img src={post.image_url} alt={post.image_caption || ''} className="h-[260px] w-full object-cover sm:h-[425px]" />
-                {post.image_caption && <figcaption className="absolute inset-x-0 bottom-0 bg-black/40 px-5 py-2 text-center text-[11px] italic text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] sm:px-8 lg:text-xs">{post.image_caption}</figcaption>}
+                {post.image_caption && <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 backdrop-blur-[4px] px-5 py-2 text-center text-[11px] italic text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] sm:px-8 lg:text-xs">{post.image_caption}</figcaption>}
               </figure>
             )}
             <div className="border-t-4 p-5 sm:p-8" style={{ borderColor: GREEN }}>
