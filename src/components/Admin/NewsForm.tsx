@@ -18,6 +18,7 @@ import { redesMarcadas } from '@/lib/news-status';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import SocialNetworks, { SOCIAL_LABEL, isActive, type SocialNet, type SocialInfo, type MetricoolInfo } from '@/components/Admin/SocialNetworks';
 import {
+  UserRound,
   ImageIcon,
   Key,
   Eye,
@@ -170,7 +171,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     image_url: '',
     image_caption: '',
     date: new Date().toISOString(),
-    estado: '' // escolhido no selector; vazio = o de origem
+    estado: '', // escolhido no selector; vazio = o de origem
+    autor: '' // conta escolhida para assinar; vazio = fica o autor actual
   });
 
   // Estado da notícia: o selector começa no estado actual; quem não publica começa em «Pendente para revisão» e não tem «Publicar».
@@ -181,6 +183,17 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
   if (!estados.some(([v]) => v === status)) estados.push([status, ESTADOS_FORA[status] ?? status]);
   const estadoNome = estados.find(([v]) => v === status)?.[1];
   const accao = isEdit && status === currentStatus ? 'Atualizar' : ACCOES[status] ?? 'Atualizar';
+
+  // Trocar o autor (só ao editar, e só o administrador).
+  const trocaAutor = isEdit && authUser?.role === 'admin';
+  const [autores, setAutores] = useState<{ id: string; nome: string; rotulo: string }[]>([]);
+  useEffect(() => {
+    if (!trocaAutor) return;
+    fetch('/api/admin/news/authors', { credentials: 'include', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setAutores(data?.autores ?? []))
+      .catch(() => {});
+  }, [trocaAutor]);
 
   // Ao ir à galeria escolher uma foto sai-se desta página: guarda-se o que já está escrito e repõe-se ao voltar.
   const saveDraft = () => {
@@ -505,6 +518,16 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                     {estados.map(([v, nome]) => <option key={v} value={v}>{nome}</option>)}
                   </AdminSelect>
                 </div>
+                {trocaAutor && (
+                  <div className="flex items-center gap-2">
+                    <UserRound className="w-4 h-4 shrink-0 text-gray-400" />
+                    <span>Autor:</span>
+                    <AdminSelect aria-label="Autor" compact value={formData.autor} onChange={(e) => setFormData((prev) => ({ ...prev, autor: e.target.value }))} className="min-w-0 flex-1 h-8 !gap-1 px-1.5 text-[12px]">
+                      <option value="">{initialData?.author_name || '—'}</option>
+                      {autores.filter((a) => !(a.id === initialData?.author_id && a.nome === initialData?.author_name)).map((a) => <option key={a.id} value={a.id}>{a.rotulo}</option>)}
+                    </AdminSelect>
+                  </div>
+                )}
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-gray-400" />
                   <span>Visibilidade: <strong>Público</strong></span>

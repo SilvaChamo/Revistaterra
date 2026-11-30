@@ -3,10 +3,11 @@ import { refreshSite } from '@/lib/refresh-site';
 import { cookies } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
 import { SESSION_COOKIE, verifySession } from '@/lib/local-session';
-import { canEditNews, hasPermission } from '@/lib/permissions';
+import { canEditNews, canSignNews, hasPermission } from '@/lib/permissions';
 import { isUuid } from '@/lib/api-guard';
 import { normalizeSpaces } from '@/lib/normalize-spaces';
-import { siteAccess } from '@/lib/site-accounts';
+import { getSiteUser, siteAccess } from '@/lib/site-accounts';
+import { displayNameOf } from '@/lib/display-name';
 import { checkNewsText } from '@/lib/news-limits';
 import { newsStatus } from '@/lib/news-status';
 import { alterarLinha } from '@/lib/assinaturas';
@@ -186,7 +187,14 @@ export async function POST(request: Request) {
       const state = newsStatus(data.status, canPublish, current?.status);
       if ('error' in state) return NextResponse.json({ error: state.error }, { status: state.code });
       if (state.status) updatePayload.status = state.status;
-      // O autor é quem criou a notícia: editar nunca muda a assinatura (author_name e author_id não se tocam).
+      // Editar não muda a assinatura, salvo se o administrador escolher outro autor.
+      if (data.autor) {
+        if (session.role !== 'admin') return NextResponse.json({ error: 'Só o administrador troca o autor.' }, { status: 403 });
+        const autor = isUuid(String(data.autor)) ? await getSiteUser(supabaseAdmin, String(data.autor)) : null;
+        if (!autor || !canSignNews(siteAccess(autor))) return NextResponse.json({ error: 'O autor escolhido não pode assinar notícias.' }, { status: 400 });
+        updatePayload.author_id = autor.id;
+        updatePayload.author_name = displayNameOf(autor);
+      }
 
       const { data: updateData, error, warning } = await saveWithColumnFallback(
         (body) => supabaseAdmin.from('news').update(body).eq('id', id).eq('site_id', SITE_ID).select(),

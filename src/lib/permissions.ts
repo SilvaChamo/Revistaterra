@@ -81,6 +81,11 @@ export function canEditNews(role: string, userId: string, news: { author_id?: un
   return role === 'contribuidor' && !!news?.author_id && news.author_id === userId && ['draft', 'pending'].includes(String(news.status ?? '').toLowerCase());
 }
 
+/** Conta que pode assinar notícias: aceite no site e com um papel que escreve (os subscritores não). */
+export function canSignNews(access: { role: string; approved: boolean; colunista?: boolean } | null | undefined): boolean {
+  return !!access?.approved && (access.colunista === true || /^(administrador|editor|contribuidor|colunista)$/i.test(access.role));
+}
+
 // Verifica se uma role pode acessar uma rota
 export function canAccessRoute(role: string, route: string): boolean {
   const routePermissions: Record<string, string[]> = {
