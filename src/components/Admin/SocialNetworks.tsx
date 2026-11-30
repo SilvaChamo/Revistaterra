@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { SocialGlyph } from '@/components/Terra/SocialProvider';
 
 export type SocialNet = 'facebook' | 'reels' | 'instagram' | 'linkedin' | 'twitter' | 'threads' | 'bluesky';
@@ -86,14 +86,11 @@ export default function SocialNetworks({ networks, metricool, picked, jaPublicad
         </div>
       )}
 
-      <div className="space-y-1.5 border-t border-[#f0f0f1] pt-2 text-[12px]">
+      <div className="space-y-1.5 border-t border-[#f0f0f1] pt-2 text-[12px] empty:hidden">
         {metricool.error && <p className="text-[#d63638]">{metricool.error}</p>}
-        <a href={METRICOOL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 whitespace-nowrap text-[#2271b1] underline">
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" /> Configurar em app.metricool.com
-        </a>
         {!metricool.configured && canConfigure && (
           <a href="/admin/redes-sociais" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 whitespace-nowrap text-[#2271b1] underline">
-            <Share2 className="h-3.5 w-3.5 shrink-0" /> Ligar a Metricool ao site
+            <Share2 className="h-3.5 w-3.5 shrink-0" /> Ligar todas as redes sociais
           </a>
         )}
         {activas.length > 0 && <p className="text-[#646970]">{jaPublicada ? 'Notícia já publicada: marque as redes para onde a quer enviar.' : 'Ao publicar, a notícia segue para as redes marcadas.'} Uma falha numa rede nunca impede a publicação no site.</p>}
