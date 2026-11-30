@@ -7,6 +7,7 @@ import { sameAuthor } from '@/lib/columnist-utils';
 import { displayNameOf } from '@/lib/display-name';
 import { lerLinha } from '@/lib/assinaturas';
 import { EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
+import { todasAsLinhas } from '@/lib/todas-as-linhas';
 
 const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID || 'revistaterra';
 
@@ -24,11 +25,11 @@ const fold = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
  */
 const adminSearchIndex = unstable_cache(
   async () => {
-    const { data, error } = await supabaseAdmin.from('news').select('id,slug,title,summary,content,category,author_name').eq('site_id', SITE_ID);
+    const { data, error } = await todasAsLinhas<any>((de, ate) => supabaseAdmin.from('news').select('id,slug,title,summary,content,category,author_name').eq('site_id', SITE_ID).order('id').range(de, ate));
     if (error) throw new Error(error.message);
     return (data ?? []).map((r: any) => ({ id: String(r.id), hay: fold([r.title, r.summary, r.category, r.author_name, r.slug, r.content].join(' ')) }));
   },
-  ['admin-search-index', 'terra-v1'],
+  ['admin-search-index', 'terra-v2'],
   { tags: ['news'], revalidate: 604800 },
 );
 const matches = (q: string, hay: string) => fold(q).split(' ').filter(Boolean).every((t) => hay.includes(t));
@@ -75,13 +76,16 @@ export async function GET(req: NextRequest) {
     const base = `id,title,slug,category,date,image_url,summary,views${meus ? ',author_id' : ''}`;
     let data: any[] | null = null;
     let error: { message: string } | null = null;
-    // `?estado=archived` ou `trash`: o filtro vai à base, porque a lista sem ele só traz as 1000 notícias mais recentes.
+    // `?estado=archived` ou `trash`: o filtro vai à base.
     const estado = req.nextUrl.searchParams.get('estado')?.toLowerCase().replace(/[^a-z]/g, '');
     for (const extra of [',categories,status,author_name', ',status,author_name', ',status', '']) {
-      let query = supabaseAdmin.from('news').select(`${base}${extra}`).eq('site_id', SITE_ID);
-      if (estado) query = query.ilike('status', estado);
-      const res = await query.order('date', { ascending: false });
-      data = res.data as any[] | null;
+      // `id` desempata as datas iguais, para nenhuma notícia se repetir ou faltar entre páginas.
+      const res = await todasAsLinhas<any>((de, ate) => {
+        let query = supabaseAdmin.from('news').select(`${base}${extra}`).eq('site_id', SITE_ID);
+        if (estado) query = query.ilike('status', estado);
+        return query.order('date', { ascending: false }).order('id').range(de, ate) as any;
+      });
+      data = res.data;
       error = res.error;
       if (!error || !/categories|status|author_name/i.test(error.message)) break;
     }
