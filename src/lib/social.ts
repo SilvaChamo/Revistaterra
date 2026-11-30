@@ -139,7 +139,7 @@ export async function linkedinKeys() {
 
 /* ---------- Metricool ---------- */
 
-export type MetricoolState = { configured: boolean; keys: MetricoolKeys; networks: MetricoolNetwork[]; error?: string };
+export type MetricoolState = { configured: boolean; keys: MetricoolKeys; networks: MetricoolNetwork[]; error?: string; /** Desligada no painel: os dados ficam guardados, mas nada segue por lá. */ off?: boolean };
 let mcCache: { id: string; at: number; value: Promise<MetricoolState> } | null = null;
 
 /** Redes ligadas na Metricool, com guarda de 60 s (20 s se falhar); `fresh` pergunta de novo (quem acabou de ligar uma rede vê-a logo). */
@@ -147,6 +147,7 @@ export async function metricool(fresh = false): Promise<MetricoolState> {
   const k = await loadKeys();
   const keys = { token: k.metricoolToken, userId: k.metricoolUserId, blogId: k.metricoolBlogId };
   if (!keys.token || !keys.userId || !keys.blogId) return { configured: false, keys, networks: [] };
+  if ((await readRow<SettingsRow>(SETTINGS_SLUG))?.semMetricool === true) return { configured: true, keys, networks: [], off: true };
   const id = `${keys.token}|${keys.userId}|${keys.blogId}`;
   if (!fresh && mcCache?.id === id && Date.now() - mcCache.at < 60_000) return mcCache.value;
   // Guarda o próprio pedido: quem chega ao mesmo tempo espera pela mesma resposta.
@@ -208,6 +209,11 @@ export async function saveSettings(s: Partial<SocialSettings>) {
   const changes = Object.fromEntries(NETWORKS.flatMap((n) => (typeof s[n] === 'boolean' ? [[n, s[n] as boolean]] : [])));
   if (Object.keys(changes).length) await writeRow(SETTINGS_SLUG, changeSettings((await readRow<SettingsRow>(SETTINGS_SLUG)) ?? {}, changes));
   return loadSettings();
+}
+
+/** Liga ou desliga a partilha pela Metricool sem apagar os dados de ligação. */
+export async function saveMetricool(on: boolean) {
+  await writeRow(SETTINGS_SLUG, { ...((await readRow<SettingsRow>(SETTINGS_SLUG)) ?? {}), semMetricool: !on });
 }
 
 /** Perfis (endereços públicos) das redes sociais que a Revista Terra usa: não são segredos, por isso ficam na base de dados. */

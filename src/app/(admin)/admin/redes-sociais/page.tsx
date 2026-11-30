@@ -5,17 +5,20 @@ import { CheckCircle2, ChevronDown, CircleAlert, CircleSlash, ExternalLink, Plus
 import Spinner from '@/components/Common/Spinner';
 
 type Share = 'facebook' | 'reels' | 'instagram' | 'linkedin';
+/** Redes sem cartão próprio: só se publica nelas pela Metricool. */
+const SO_METRICOOL = { twitter: 'X (Twitter)', threads: 'Threads', bluesky: 'Bluesky' };
+type SoMetricool = keyof typeof SO_METRICOOL;
 type KeyName = 'metaPageId' | 'metaPageToken' | 'metaIgId' | 'linkedinOrgId' | 'linkedinToken' | 'metricoolToken' | 'metricoolUserId' | 'metricoolBlogId';
 type KeyState = 'painel' | 'servidor' | 'em-falta';
 type Conn = { network: 'facebook' | 'instagram' | 'linkedin'; state: 'ligado' | 'erro' | 'sem-chaves'; detail: string };
 type Custom = { id: string; name: string; url: string };
 type Data = {
-  settings: Record<Share, boolean>;
+  settings: Record<Share | SoMetricool, boolean>;
   profiles: Record<string, string> & { custom?: Custom[] };
   configured: Record<Share, boolean>;
   keys: Record<KeyName, KeyState>;
   connection: Conn[] | null;
-  metricool: { configured: boolean; networks: string[]; error: string | null };
+  metricool: { configured: boolean; networks: string[]; error: string | null; off: boolean };
 };
 
 type Campo = { id: string; label: string; ajuda?: string; tipo: 'perfil' | 'chave'; segredo?: boolean };
@@ -44,6 +47,22 @@ function Desliza({ open, children }: { open: boolean; children: React.ReactNode 
     >
       <div className="min-h-0 overflow-hidden">{children}</div>
     </div>
+  );
+}
+
+/** Interruptor redondo: a bola corre por dentro. */
+function Interruptor({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-[#047857]' : 'bg-[#c3c4c7]'}`}
+    >
+      <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
+    </button>
   );
 }
 
@@ -174,7 +193,12 @@ export default function RedesSociaisPage() {
   // Guia de activação: aberto por defeito enquanto a rede não está ligada; depois, o que o utilizador escolher.
   const [guias, setGuias] = useState<Record<string, boolean>>({});
   const guiaAberto = (c: Cartao) => guias[c.id] ?? (c.partilha ? !data?.configured[c.partilha] : c.id === 'metricool' && !data?.metricool.configured);
-  const ligado = (c: Cartao) => (c.partilha ? !!data?.settings[c.partilha] : extras[c.id] ?? (c.id === 'metricool' && !!data?.metricool.configured));
+  // Metricool com os dados guardados: o interruptor liga ou desliga a partilha; sem dados, só abre o cartão.
+  const ligado = (c: Cartao) => {
+    if (c.partilha) return !!data?.settings[c.partilha];
+    if (c.id === 'metricool' && data?.metricool.configured) return !data.metricool.off;
+    return !!extras[c.id];
+  };
 
   const guardar = async (c: Cartao, opts: { limpar?: boolean } = {}) => {
     setBusy(c.id);
@@ -219,20 +243,27 @@ export default function RedesSociaisPage() {
   const alternar = async (c: Cartao, on: boolean) => {
     if (!data) return;
     setMsg(null);
-    if (!c.partilha) {
-      setExtras({ ...extras, [c.id]: on });
-      if (!on && perfis[c.id]) { setPerfis({ ...perfis, [c.id]: '' }); await guardar(c, { limpar: true }); }
-      return;
-    }
-    const antes = data.settings;
-    setData({ ...data, settings: { ...antes, [c.partilha]: on } });
+    if (c.partilha) return alternarRede(c.partilha, on);
+    if (c.id === 'metricool' && data.metricool.configured) return alternarRede('metricool', on);
+    setExtras({ ...extras, [c.id]: on });
+    if (!on && perfis[c.id]) { setPerfis({ ...perfis, [c.id]: '' }); await guardar(c, { limpar: true }); }
+  };
+
+  // O interruptor muda logo no ecrã e grava; se a gravação falhar, volta atrás.
+  const alternarRede = async (rede: Share | SoMetricool | 'metricool', on: boolean) => {
+    if (!data) return;
+    setMsg(null);
+    const antes = data;
+    setData(rede === 'metricool' ? { ...data, metricool: { ...data.metricool, off: !on } } : { ...data, settings: { ...data.settings, [rede]: on } });
     try {
-      const res = await fetch('/api/admin/redes-sociais', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [c.partilha]: on }) });
+      const res = await fetch('/api/admin/redes-sociais', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [rede]: on }) });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || 'Erro ao guardar.');
-      setData((cur) => (cur ? { ...cur, settings: d.settings } : cur));
+      // A Metricool muda o que está ligado nos outros cartões: lê-se tudo de novo.
+      if (rede === 'metricool') await load(true);
+      else setData((cur) => (cur ? { ...cur, settings: d.settings } : cur));
     } catch (err) {
-      setData((cur) => (cur ? { ...cur, settings: antes } : cur));
+      setData(antes);
       setMsg({ tipo: 'erro', texto: err instanceof Error ? err.message : 'Erro ao guardar.' });
     }
   };
@@ -246,7 +277,7 @@ export default function RedesSociaisPage() {
       const m = data.metricool;
       if (!m.configured) return <><CircleSlash className="mt-px h-3.5 w-3.5 shrink-0 text-[#646970]" /><span className="text-[#646970]">Sem ligação: faltam os três dados abaixo.</span></>;
       if (m.error) return <><CircleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-[#d63638]" /><span className="text-[#d63638]">Erro na ligação: {m.error}</span></>;
-      const redes = m.networks.map((n) => CARTOES.find((x) => x.partilha === n)?.nome ?? ({ twitter: 'X (Twitter)', threads: 'Threads', bluesky: 'Bluesky' } as Record<string, string>)[n]);
+      const redes = m.networks.map((n) => CARTOES.find((x) => x.partilha === n)?.nome ?? SO_METRICOOL[n as SoMetricool]);
       return <><CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-[#047857]" /><span className="text-[#065f46]">{redes.length ? `Ligado. Redes: ${redes.join(', ')}.` : 'Ligado, ainda sem redes: ligue-as em app.metricool.com.'}</span></>;
     }
     if (!c.partilha) return null;
@@ -283,17 +314,7 @@ export default function RedesSociaisPage() {
           return (
             <div key={c.id} className="p-4">
               <div className="flex items-start gap-3">
-                {/* Interruptor redondo: a bola corre por dentro */}
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-label={`Ligar ${c.nome}`}
-                  onClick={() => alternar(c, !on)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-[#047857]' : 'bg-[#c3c4c7]'}`}
-                >
-                  <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                <Interruptor on={on} label={`Ligar ${c.nome}`} onClick={() => alternar(c, !on)} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold text-[#1d2327]">{c.nome}</p>
                   <p className="mt-0.5 text-[13px] leading-5 text-[#50575e]">{c.texto}</p>
@@ -305,6 +326,12 @@ export default function RedesSociaisPage() {
                 <Desliza open={on}>
                 <div className="mt-3 space-y-3 border-t border-[#f0f0f1] pt-3 sm:ml-14">
                   {c.nota && <p className="text-[12px] leading-5 text-[#646970]">{c.nota}</p>}
+                  {c.id === 'metricool' && (Object.keys(SO_METRICOOL) as SoMetricool[]).filter((n) => data.metricool.networks.includes(n)).map((n) => (
+                    <div key={n} className="flex items-center gap-3 whitespace-nowrap text-[13px] font-medium text-[#1d2327]">
+                      <Interruptor on={data.settings[n]} label={`Partilhar no ${SO_METRICOOL[n]}`} onClick={() => alternarRede(n, !data.settings[n])} />
+                      {SO_METRICOOL[n]}
+                    </div>
+                  ))}
                   {c.guia && (
                     <div className="rounded-[8px] border border-[#ccd0d4] bg-[#f6f7f7] text-[13px] leading-6 text-[#2c3338]">
                       <button type="button" aria-expanded={guiaAberto(c)} onClick={() => setGuias({ ...guias, [c.id]: !guiaAberto(c) })} className="flex w-full items-center justify-between gap-2 p-3 text-left font-medium text-[#1d2327]">
