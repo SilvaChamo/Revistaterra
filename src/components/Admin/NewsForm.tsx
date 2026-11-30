@@ -6,6 +6,7 @@ import { supabase, SITE_ID } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import ImageChooser, { uploadToLibrary, type ChosenImage } from '@/components/Admin/ImageChooser';
 import CropDialog from '@/components/Admin/CropDialog';
+import NewsPreview from '@/components/Admin/NewsPreview';
 import { cropImage, type CropRect } from '@/lib/client-image';
 import dynamic from 'next/dynamic';
 import Spinner from '@/components/Common/Spinner';
@@ -118,6 +119,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
   const [loading, setLoading] = useState(false);
   const [isImageSelectorOpen, setIsImageSelectorOpen] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [originalImage, setOriginalImage] = useState<string | null>(null); // foto antes do recorte, para a repor
   // Foto vinda do computador: aparece logo e segue para a biblioteca em segundo plano.
   const pendingImage = useRef<Promise<string> | null>(null);
@@ -469,15 +471,6 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             <CollapsibleHeader title="Publicar" open={!collapsed.publish} onToggle={() => toggleCard('publish')} onUp={moveCard('publish', -1)} onDown={moveCard('publish', 1)} />
             {/* Recolhido, só fica o botão de guardar */}
             <div className={`p-3 bg-white ${collapsed.publish ? 'hidden' : ''}`}>
-              <div className="flex gap-2 mb-4">
-                <button
-                  type="button"
-                  className="flex-1 px-1 py-2 text-[12px] border border-[#047857] text-[#065f46] rounded-[4px] bg-[#f6f7f7] hover:bg-white font-medium transition-colors"
-                >
-                  Pré-visualizar
-                </button>
-              </div>
-
               <div className="space-y-2.5 text-[13px] text-[#50575e] mb-4">
                 <div className="flex items-center gap-2">
                   <Key className="w-4 h-4 shrink-0 text-gray-400" />
@@ -496,6 +489,9 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                     Data: <strong>{new Date(formData.date).toLocaleDateString('pt-PT')}</strong>
                   </span>
                 </div>
+                <button type="button" onClick={() => setPreviewOpen(true)} className="block pl-6 text-[12px] text-[#2271b1] underline underline-offset-2 hover:text-[#135e96]">
+                  Pré-visualizar notícia
+                </button>
               </div>
 
               <div
@@ -686,6 +682,19 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
           <span className="ml-auto min-w-0 truncate text-[13px] text-[#50575e]">{estadoNome}</span>
         </div>
       </form>
+
+      {previewOpen && (
+        <NewsPreview
+          title={formData.title}
+          category={isColumnist ? 'Opinião' : formData.category}
+          date={formData.date}
+          summary={formData.summary}
+          content={formData.content}
+          image={isColumnist ? '' : formData.image_url}
+          caption={formData.image_caption}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
 
       {cropOpen && formData.image_url && <CropDialog src={originalImage || formData.image_url} onConfirm={cropFeatured} onClose={() => setCropOpen(false)} />}
 
