@@ -22,6 +22,8 @@ import { SkeletonTableRow, SkeletonHeader } from '@/components/Admin/Skeleton';
 import { adminCacheGet, adminCacheSet } from '@/lib/admin-cache';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import { useAuth } from '@/context/AuthContext';
+import { hasPermission } from '@/lib/permissions';
+import { storedStatus } from '@/lib/news-status';
 import Paginacao from '@/components/Paginacao';
 
 interface NewsItem {
@@ -371,6 +373,11 @@ export default function NewsAdminPage() {
     if (!quickEditId || !editForm) return;
     setLoading(true);
     try {
+      const before = news.find(n => n.id === quickEditId);
+      const prev = String(before?.status || 'published').toLowerCase();
+      const next = String(editForm.status || prev).toLowerCase();
+      // Quem publica grava primeiro sem mudar o estado e muda-o depois; os outros mandam o estado escolhido junto com o texto.
+      const canPublish = hasPermission(user?.role ?? '', 'publicar_artigos');
       // Grava no servidor: com a chave pública do navegador a base recusa a alteração sem dar erro, e a notícia ficava na
       // categoria antiga. Podem ser várias: a primeira é a principal.
       const res = await fetch('/api/admin/news/save', {
@@ -386,21 +393,21 @@ export default function NewsAdminPage() {
           categories: itemCategories(editForm).map((c) => extraCats.find((o) => o.slug === c)?.label.toLowerCase() ?? c),
           date: editForm.date,
           summary: editForm.summary, // Usado como meta description
+          status: canPublish ? prev : next,
         }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || `Erro ${res.status}`);
-      const before = news.find(n => n.id === quickEditId);
-      if (editForm.status && before && editForm.status !== before.status) {
+      if (canPublish && next !== prev) {
         const st = await fetch('/api/admin/news/status', {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: quickEditId, status: editForm.status }),
+          body: JSON.stringify({ id: quickEditId, status: next }),
         });
         if (!st.ok) throw new Error((await st.json().catch(() => ({}))).error || `Erro ${st.status}`);
       }
-      setNews(news.map(n => n.id === quickEditId ? { ...n, ...editForm } : n));
+      setNews(news.map(n => n.id === quickEditId ? { ...n, ...editForm, status: storedStatus(next) } : n));
       setQuickEditId(null);
     } catch (err: any) {
       alert('Erro ao guardar: ' + err.message);
@@ -743,13 +750,15 @@ export default function NewsAdminPage() {
                               <div>
                                 <label className="block text-[11px] min-[1500px]:text-[12px] font-bold mb-1">Estado</label>
                                 <AdminSelect
-                                  value={editForm.status || 'Published'}
+                                  value={String(editForm.status || 'published').toLowerCase()}
                                   onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
                                   className="w-full h-8 px-2 border border-[#ccd0d4] rounded-[3px] text-[12px] min-[1500px]:text-sm"
                                 >
-                                  <option value="Published">Publicado</option>
-                                  <option value="Draft">Rascunho</option>
-                                  <option value="Archived">Arquivado</option>
+                                  {(hasPermission(user?.role ?? '', 'publicar_artigos') || String(item.status || 'published').toLowerCase() === 'published') && <option value="published">Publicado</option>}
+                                  <option value="pending">Pendente para revisão</option>
+                                  <option value="draft">Rascunho</option>
+                                  <option value="archived">Arquivado</option>
+                                  {String(item.status).toLowerCase() === 'scheduled' && <option value="scheduled">Agendada</option>}
                                 </AdminSelect>
                               </div>
                             </div>

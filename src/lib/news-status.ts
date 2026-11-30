@@ -3,6 +3,12 @@ const STORED: Record<string, string> = { published: 'published', pending: 'pendi
 
 type Decision = { status?: string } | { error: string; code: 400 | 403 };
 
+/** Grafia com que cada estado se grava, venha como vier escrito do ecrã. */
+export function storedStatus(v: unknown): string {
+  const key = String(v ?? '').toLowerCase();
+  return STORED[key] ?? (key === 'trash' ? 'Trash' : key);
+}
+
 /** Estado a gravar numa notícia. Sem `status` na resposta, fica o que lá está. */
 export function newsStatus(asked: unknown, canPublish: boolean, current?: unknown): Decision {
   const now = String(current ?? '').toLowerCase();

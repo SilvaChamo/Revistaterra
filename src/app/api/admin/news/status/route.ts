@@ -3,6 +3,7 @@ import { refreshSite } from '@/lib/refresh-site';
 import { createClient } from '@supabase/supabase-js';
 import { requireAuth } from '@/lib/api-guard';
 import { hasPermission } from '@/lib/permissions';
+import { storedStatus } from '@/lib/news-status';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 // Supports both new format (sb_secret_...) and legacy JWT
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     const { error } = await supabaseAdmin
       .from('news')
-      .update({ status })
+      .update({ status: storedStatus(status) })
       .eq('site_id', process.env.NEXT_PUBLIC_SITE_ID || 'revistaterra') // só notícias deste site
       .in('id', targetIds);
 

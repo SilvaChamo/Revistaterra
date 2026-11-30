@@ -29,3 +29,8 @@ test('estados fora da lista só se mantêm se já forem os da notícia', () => {
   assert.equal(newsStatus('toString', true).code, 400);
   assert.equal(newsStatus('', true).code, 400);
 });
+
+test('cada estado grava-se sempre com a mesma grafia', async () => {
+  const { storedStatus } = await import('../src/lib/news-status.ts');
+  for (const [escrito, gravado] of [['Published', 'published'], ['PENDING', 'pending'], ['draft', 'Draft'], ['archived', 'Archived'], ['trash', 'Trash'], ['Trash', 'Trash']]) assert.equal(storedStatus(escrito), gravado);
+});
