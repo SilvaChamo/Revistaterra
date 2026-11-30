@@ -76,9 +76,9 @@ export default function HeaderUmaLinha() {
           </nav>
 
           {/* Telemóvel, da esquerda para a direita: pesquisa, Entrar e Menu (o último, encostado à direita) */}
-          <div className={`ml-auto flex shrink-0 items-center gap-2.5 lg:hidden text-gray-700`}>
+          <div className={`ml-auto flex shrink-0 items-center gap-2.5 max-sm:gap-1.5 lg:hidden text-gray-700`}>
             <HeaderConta mobile />
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-colors hover:border-[#9BCB3C] hover:text-[#9BCB3C] border-gray-400`}><Menu className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} className={`flex h-9 w-9 max-sm:h-7 max-sm:w-7 shrink-0 items-center justify-center border transition-colors hover:border-[#9BCB3C] hover:text-[#9BCB3C] border-gray-400`}><Menu className="h-5 w-5 max-sm:h-4 max-sm:w-4" /></button>
           </div>
           <div className="ml-auto hidden items-center justify-self-end lg:ml-0 lg:flex">
             <HeaderConta />

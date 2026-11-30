@@ -42,22 +42,22 @@ export default function HeaderConta({ mobile = false }: { mobile?: boolean }) {
     }
   };
 
-  const grande = 'flex h-9 items-center whitespace-nowrap text-xs lg:text-[10px] min-[1160px]:text-xs font-bold uppercase tracking-wide transition-colors';
-  const pad = mobile ? 'px-3' : 'px-4';
+  const grande = 'flex h-9 items-center whitespace-nowrap text-xs lg:text-[10px] min-[1160px]:text-xs font-bold uppercase tracking-wide transition-colors max-sm:h-7 max-sm:text-[10px]';
+  const pad = mobile ? 'px-3 max-sm:px-2' : 'px-4';
 
   if (!conta) {
     return (
       <Link href="/admin" aria-label="Entrar no painel de gestão" title="Entrar no painel de gestão" className={`${grande} ${mobile ? 'gap-1.5' : 'gap-2'} ${pad} text-white hover:!bg-[#8DF43A] hover:!text-[#064E3B]`} style={{ background: GREEN }}>
-        <User size={16} aria-hidden />Entrar
+        <User size={16} className="max-sm:h-3.5 max-sm:w-3.5" aria-hidden />Entrar
       </Link>
     );
   }
 
   const assinante = conta.role === 'guest';
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-sm:gap-1.5">
       {/* Mesmo desenho do botão «Ouvir» da rádio: só contorno, letras maiúsculas e a cor da marca no hover */}
-      <Link href={assinante ? '/assinante' : '/admin'} className={`${grande} border border-[#064E3B]/60 ${mobile ? 'px-2.5' : 'px-3'} text-[#064E3B] hover:border-[#9BCB3C] hover:text-[#9BCB3C]`}>
+      <Link href={assinante ? '/assinante' : '/admin'} className={`${grande} border border-[#064E3B]/60 ${mobile ? 'px-2.5 max-sm:px-2' : 'px-3'} text-[#064E3B] hover:border-[#9BCB3C] hover:text-[#9BCB3C]`}>
         {assinante ? 'Conta' : 'Painel'}
       </Link>
       <button type="button" onClick={sair} disabled={saindo} className={`${grande} ${pad} text-white hover:!bg-[#8DF43A] hover:!text-[#064E3B] disabled:opacity-60`} style={{ background: GREEN }}>
