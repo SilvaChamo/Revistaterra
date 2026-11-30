@@ -4,7 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import sanitizeHtml from 'sanitize-html';
 import data from '@/data/terra.json';
 import type { Card } from '@/lib/terra';
-import { loadExclusivas } from '@/lib/assinaturas';
+import { lerLinha, loadExclusivas } from '@/lib/assinaturas';
+import { comDestaque, EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
 
 const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID || 'revistaterra';
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -81,9 +82,10 @@ export const loadCards = cache(async (): Promise<Card[]> => {
   return posts.filter(notOpinion).map((p) => ({ ...toCard(p), exclusive: exclusivas.includes(p.slug) }));
 });
 
-/** Banner principal: as 5 notícias mais recentes (com foto) de todas as categorias, menos Opinião. */
+/** Banner principal: as 5 notícias mais recentes (com foto) de todas as categorias, menos Opinião e as marcadas «Não destacar». */
 export const loadHero = cache(async () => {
-  const posts = (await loadPosts()).filter((p) => notOpinion(p) && p.image_url);
+  const [all, extras] = await Promise.all([loadPosts(), lerLinha<NewsExtras>(EXTRAS_SLUG).catch(() => null)]);
+  const posts = comDestaque(all, extras).filter((p) => notOpinion(p) && p.image_url);
   return posts.slice(0, 5).map((p) => ({ category: label(p.category), title: p.title, excerpt: p.summary, url: `/noticias/${p.slug}`, image: p.image_url, date: cardDate(p.date) }));
 });
 

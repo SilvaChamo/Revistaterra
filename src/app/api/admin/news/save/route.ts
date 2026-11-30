@@ -80,14 +80,14 @@ async function saveWithColumnFallback(
   return { data: null, error: { message: 'Demasiadas colunas em falta na tabela news.' }, warning: undefined as string | undefined };
 }
 
-/** Guarda o recorte da foto (fora da tabela `news`). A notícia já está gravada: uma falha aqui só dá aviso. */
+/** Guarda o recorte da foto e a excepção ao destaque (fora da tabela `news`). A notícia já está gravada: uma falha aqui só dá aviso. */
 async function saveExtras(id: unknown, change: Parameters<typeof applyExtras>[2]): Promise<string | undefined> {
   if (!id || Object.values(change).every((v) => v === undefined)) return;
   try {
     await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => applyExtras(c, String(id), change));
   } catch (e) {
     console.error('Error saving news extras:', e);
-    return 'A notícia foi guardada, mas as opções da foto não ficaram registadas. Grave de novo.';
+    return 'A notícia foi guardada, mas as opções de destaque e da foto não ficaram registadas. Grave de novo.';
   }
 }
 
@@ -163,7 +163,10 @@ export async function POST(request: Request) {
     }
 
     // Só o editor completo manda `recorte` (a edição rápida não o apaga).
-    const extras = { recorte: data.recorte === undefined ? undefined : recorteValido(data.recorte, payload.image_url) };
+    const extras = {
+      destacar: canPublish && !isColumnist && data.featured !== undefined ? !!data.featured : undefined,
+      recorte: data.recorte === undefined ? undefined : recorteValido(data.recorte, payload.image_url),
+    };
 
     if (isEdit) {
       if (!id) {

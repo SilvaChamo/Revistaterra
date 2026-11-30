@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { applyExtras, recorteValido } = await import('../src/lib/news-extras.ts');
+const { applyExtras, recorteValido, comDestaque } = await import('../src/lib/news-extras.ts');
 
 const rect = { x: 10, y: 0, width: 200, height: 100 };
 
@@ -20,4 +20,12 @@ test('o recorte de uma notícia grava-se e apaga-se sem mexer nas outras', () =>
   assert.deepEqual(Object.keys(one.recortes), ['outra', 'n1']);
   assert.deepEqual(Object.keys(applyExtras(one, 'n1', { recorte: null }).recortes), ['outra']);
   assert.deepEqual(applyExtras(one, 'n1', {}), one);
+});
+
+test('todas as notícias vão ao destaque menos as marcadas «Não destacar»', () => {
+  const posts = [{ id: 'a' }, { id: 'b' }];
+  assert.deepEqual(comDestaque(posts, null), posts);
+  const fora = applyExtras(null, 'a', { destacar: false });
+  assert.deepEqual(comDestaque(posts, fora), [{ id: 'b' }]);
+  assert.deepEqual(comDestaque(posts, applyExtras(fora, 'a', { destacar: true })), posts);
 });

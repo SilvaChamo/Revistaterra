@@ -3,7 +3,8 @@ export const EXTRAS_SLUG = 'revistaterra_noticias_extra';
 export type CropRect = { x: number; y: number; width: number; height: number };
 /** `url` é a foto recortada que a notícia usa; `original` e `rect` permitem voltar a editar ou repor. */
 export type Recorte = { url: string; original: string; rect: CropRect };
-export type NewsExtras = { recortes?: Record<string, Recorte> };
+/** Todas as notícias publicadas vão ao destaque da página inicial; `semDestaque` lista as excepções. */
+export type NewsExtras = { semDestaque?: string[]; recortes?: Record<string, Recorte> };
 
 const MAX = 500; // shortcut: guarda só as 500 notícias mais recentes; passar a tabela própria se for pouco
 const isUrl = (v: unknown): v is string => typeof v === 'string' && v.length <= 600 && /^(https?:\/\/|\/)\S+$/.test(v);
@@ -17,9 +18,19 @@ export function recorteValido(input: unknown, url: unknown): Recorte | null {
   return { url, original: r.original, rect: { x: x!, y: y!, width: width!, height: height! } };
 }
 
+/** Notícias que o destaque pode mostrar (todas menos as excepções). */
+export const comDestaque = <T extends { id: unknown }>(posts: T[], extras: NewsExtras | null) => {
+  const out = new Set(extras?.semDestaque ?? []);
+  return posts.filter((p) => !out.has(String(p.id)));
+};
+
 /** Linha actualizada com o que o editor mandou para esta notícia: o que vier `undefined` não mexe; `recorte: null` apaga. */
-export function applyExtras(current: NewsExtras | null, id: string, change: { recorte?: Recorte | null }): NewsExtras {
+export function applyExtras(current: NewsExtras | null, id: string, change: { destacar?: boolean; recorte?: Recorte | null }): NewsExtras {
   const next: NewsExtras = { ...current };
+  if (change.destacar !== undefined) {
+    const others = (next.semDestaque ?? []).filter((x) => x !== id);
+    next.semDestaque = (change.destacar ? others : [...others, id]).slice(-MAX);
+  }
   if (change.recorte !== undefined) {
     const entries = Object.entries(next.recortes ?? {}).filter(([k]) => k !== id);
     if (change.recorte) entries.push([id, change.recorte]);

@@ -52,7 +52,8 @@ export async function GET(req: NextRequest) {
     const visible = data && (hasPermission(guard.session.role, 'editar_artigos') || String(data.status || 'published').toLowerCase() === 'published');
     if (!visible) return NextResponse.json({ error: 'Notícia não encontrada' }, { status: 404 });
     const extras = await lerLinha<NewsExtras>(EXTRAS_SLUG).catch(() => null);
-    return NextResponse.json({ item: { ...data, recorte: extras?.recortes?.[String(data.id)] ?? null } });
+    const featured = !extras?.semDestaque?.includes(String(data.id));
+    return NextResponse.json({ item: { ...data, featured, recorte: extras?.recortes?.[String(data.id)] ?? null } });
   }
 
   // Com `?q=` a pesquisa corre aqui, em todo o texto da notícia (todos os estados). Com `&ids=1` devolve só os ids.

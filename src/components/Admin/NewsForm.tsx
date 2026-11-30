@@ -168,7 +168,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     summary: '',
     category: 'agricultura',
     categories: ['agricultura'] as string[],
-    featured: false,
+    featured: true, // todas as notícias vão ao destaque, salvo «Não destacar notícia»
     image_url: '',
     image_caption: '',
     date: new Date().toISOString(),
@@ -571,19 +571,14 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             <CollapsibleHeader title="Categorias" open={!collapsed.categories} onToggle={() => toggleCard('categories')} onUp={moveCard('categories', -1)} onDown={moveCard('categories', 1)} />
 
             <div className={`p-0 text-[13px] ${collapsed.categories ? 'hidden' : ''}`}>
-              <label className="flex items-start gap-2 border-b border-[#ccd0d4] bg-[#fcf9e8] p-3 cursor-pointer">
+              <label className="flex items-center gap-2 border-b border-[#ccd0d4] bg-[#fcf9e8] p-3 cursor-pointer">
                 <input
                   type="checkbox"
-                  className="mt-0.5 rounded border-[#8c8f94] text-[#d63638] focus:ring-[#d63638]"
-                  checked={!!formData.featured}
-                  onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                  className="rounded border-[#8c8f94] text-[#d63638] focus:ring-[#d63638]"
+                  checked={!formData.featured}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, featured: !e.target.checked }))}
                 />
-                <span className="text-[#2c3338]">
-                  <strong>Destaque</strong>
-                  <span className="block text-[12px] text-[#646970]">
-                    Aparece no slide da página inicial (as 5 últimas). Quando entra uma nova, a mais antiga volta só à sua categoria.
-                  </span>
-                </span>
+                <span className="font-semibold text-[#2c3338]">Não destacar notícia</span>
               </label>
               <div className="flex border-b border-[#ccd0d4]">
                 <button type="button" className="px-3 py-1.5 font-medium border border-b-white bg-white -mb-px rounded-t">Todas as categorias</button>
