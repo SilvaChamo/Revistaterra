@@ -25,7 +25,7 @@ export default function PendingNewsPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/admin/news/list', { credentials: 'include' });
+      const res = await fetch('/api/admin/news/list?estado=pending', { credentials: 'include' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Não foi possível carregar as notícias.');
       setNews((data.items as NewsItem[]).filter((n) => String(n.status).toLowerCase() === 'pending'));
@@ -39,6 +39,40 @@ export default function PendingNewsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Selecção em massa: só se elimina o que está na lista e marcado.
+  const [marcadas, setMarcadas] = useState<Set<string>>(new Set());
+  const escolhidas = news.filter((n) => marcadas.has(n.id)).map((n) => n.id);
+  const todas = news.length > 0 && escolhidas.length === news.length;
+  const marcarTodas = () => setMarcadas(todas ? new Set() : new Set(news.map((n) => n.id)));
+  const marcar = (id: string) => setMarcadas((antes) => {
+    const depois = new Set(antes);
+    if (!depois.delete(id)) depois.add(id);
+    return depois;
+  });
+
+  const eliminarMarcadas = async () => {
+    if (!escolhidas.length || !confirm(`Eliminar definitivamente ${escolhidas.length} notícia(s)? Não é possível recuperar.`)) return;
+    setBusy('massa');
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/admin/news/delete', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: escolhidas }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível eliminar as notícias.');
+      setNews((list) => list.filter((n) => !escolhidas.includes(n.id)));
+      setMarcadas(new Set());
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Erro ao eliminar.');
+      load(); // parte da selecção pode já ter sido eliminada
+    } finally {
+      setBusy(null);
+    }
+  };
 
   // Publicar (ou enviar para o lixo) grava o novo estado no servidor, que confirma se o papel pode fazê-lo.
   const setStatus = async (id: string, status: 'published' | 'trash') => {
@@ -77,10 +111,27 @@ export default function PendingNewsPage() {
 
       {errorMsg && <p className="mb-4 border-l-4 border-[#d63638] bg-red-50 px-3 py-2 text-sm text-red-800">{errorMsg}</p>}
 
+      <div className="mb-4 flex items-center gap-2 whitespace-nowrap">
+        <label className="flex h-11 items-center gap-2 text-[12px] md:hidden">
+          <input type="checkbox" checked={todas} onChange={marcarTodas} /> Seleccionar todas
+        </label>
+        <button
+          type="button"
+          onClick={eliminarMarcadas}
+          disabled={!escolhidas.length || busy !== null}
+          className="flex h-9 items-center gap-2 rounded-md bg-[#d63638] px-4 text-sm font-semibold text-white hover:bg-[#b32d2e] disabled:opacity-50 md:h-8 md:px-2 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm max-md:ml-auto max-md:h-11 max-md:px-3 max-md:text-[12px]"
+        >
+          <Trash2 className="w-4 h-4" /> {busy === 'massa' ? 'A eliminar…' : `Eliminar (${escolhidas.length})`}
+        </button>
+      </div>
+
       <div className="bg-white border border-[#ccd0d4] rounded-md overflow-hidden shadow-sm">
         <table className="md:text-[12px] min-[1500px]:text-[14px] w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
+              <th className="p-2 w-10 text-center">
+                <input type="checkbox" aria-label="Seleccionar todas" checked={todas} onChange={marcarTodas} />
+              </th>
               <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Artigo</th>
               <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Autor</th>
               <th className="p-4 md:px-2 min-[1500px]:px-4 whitespace-nowrap">Data de Submissão</th>
@@ -89,15 +140,18 @@ export default function PendingNewsPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} className="p-10 text-center"><Spinner size={32} className=" mx-auto" /></td></tr>
+              <tr><td colSpan={7} className="p-10 text-center"><Spinner size={32} className=" mx-auto" /></td></tr>
             ) : news.length === 0 ? (
-              <tr><td colSpan={6} className="p-10 text-center text-gray-500 py-20">
+              <tr><td colSpan={7} className="p-10 text-center text-gray-500 py-20">
                 <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4 opacity-20" />
                 Não existem notícias pendentes de momento.
               </td></tr>
             ) : (
               news.map((item) => (
-                <tr key={item.id} className="border-b border-[#f0f0f1] hover:bg-[#f6f7f7] group">
+                <tr key={item.id} className={`border-b border-[#f0f0f1] hover:bg-[#f6f7f7] group ${marcadas.has(item.id) ? 'bg-green-50' : ''}`}>
+                  <td className="p-2 text-center">
+                    <input type="checkbox" aria-label={`Seleccionar ${item.title}`} checked={marcadas.has(item.id)} onChange={() => marcar(item.id)} />
+                  </td>
                   <td className="p-4 md:px-2 min-[1500px]:px-4">
                     <div className="flex items-center gap-4 md:gap-2 min-[1500px]:gap-4">
                       {item.image_url ? (

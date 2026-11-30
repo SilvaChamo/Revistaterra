@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
       // não as vê misturadas com as notícias. Quem só escreve (contribuidor, colunista) continua a ver os seus artigos todos.
       const opinion = (r: any) => String(r.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() === 'opiniao';
       const onlyOpinion = req.nextUrl.searchParams.get('tipo') === 'opiniao';
-      const hideOpinion = !estado && !onlyOpinion && req.nextUrl.searchParams.get('meus') !== '1' && hasPermission(guard.session.role, 'publicar_artigos');
+      const hideOpinion = (!estado || estado === 'pending') && !onlyOpinion && req.nextUrl.searchParams.get('meus') !== '1' && hasPermission(guard.session.role, 'publicar_artigos');
       // `?meus=1`: só os artigos do próprio (pelo nome de autor da conta), de qualquer categoria e estado.
       const mine = meus ? await myAuthorName(guard.session.id, guard.session.name) : null;
       const items = (data as any[])
