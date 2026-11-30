@@ -38,8 +38,12 @@ export async function POST(req: NextRequest) {
     }
 
     const key = status.toLowerCase();
-    const { data: rows, error: readError } = await supabaseAdmin.from('news').select('id,status').eq('site_id', SITE_ID).in('id', targetIds);
+    const { data: rows, error: readError } = await supabaseAdmin.from('news').select('id,status,summary').eq('site_id', SITE_ID).in('id', targetIds);
     if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
+    // Um rascunho pode não ter descrição, mas não vai para o ar sem ela.
+    if (key === 'published' && (rows ?? []).some((r) => String(r.status).toLowerCase() === 'draft' && !String(r.summary ?? '').trim())) {
+      return NextResponse.json({ error: 'A notícia precisa de uma descrição (resumo) para ser publicada.' }, { status: 400 });
+    }
 
     // Que notícias passam a cada estado (ao restaurar, cada uma pode voltar a um diferente).
     const groups = new Map<string, string[]>();

@@ -477,7 +477,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             <div className="p-4 bg-white">
               <textarea
                 rows={3}
-                required
+                required={status !== 'draft'}
                 value={formData.summary}
                 onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                 className="w-full p-2 border border-[#8c8f94] outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857] text-[14px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.07)]"

@@ -131,8 +131,9 @@ export async function POST(request: Request) {
         delete payload.categories;
       }
     }
-    // Título e descrição obrigatórios (e dentro do limite do cartão) para a notícia poder ser guardada/publicada.
-    const textError = checkNewsText(payload.title, isEdit ? payload.summary : (payload.summary ?? ""));
+    // Título (dentro do limite do cartão) sempre obrigatório; a descrição também, menos num rascunho.
+    const rascunho = String(data.status ?? '').toLowerCase() === 'draft';
+    const textError = checkNewsText(payload.title, rascunho ? undefined : isEdit ? payload.summary : (payload.summary ?? ''));
     if (textError) return NextResponse.json({ error: textError }, { status: 400 });
     // O editor grava os espaços como &nbsp;, o que impede o texto de quebrar linha na leitura.
     if (typeof payload.content === 'string') payload.content = normalizeSpaces(payload.content);
