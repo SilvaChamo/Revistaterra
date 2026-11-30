@@ -80,6 +80,7 @@ body {
 
 .blog-details figure,
 .ec-editor .ProseMirror figure {
+  position: relative;
   margin: 1.5rem 0;
 }
 
@@ -91,20 +92,40 @@ body {
   margin: 0;
 }
 
+/* Legenda dentro da foto, em baixo: preto suave transparente e letras brancas. */
 .blog-details figcaption,
 .ec-editor .ProseMirror figcaption {
-  margin-top: 0.5rem;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 100%;
+  overflow: auto;
   font-size: 0.8125rem;
   font-style: italic;
   line-height: 1.5;
   text-align: center;
-  color: #6b7280;
+  color: #fff;
   padding: 0.4rem 0.75rem;
-  background: #f6faf4; /* fundo suave (o mesmo das citações) */
+  background: rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .blog-details figcaption:empty {
   display: none;
+}
+
+/* Editor: foto sem legenda fica livre (o convite a escrever aparece por baixo e passa para dentro da foto quando há texto). */
+.ec-editor .ProseMirror figcaption:has(> br.ProseMirror-trailingBreak:only-child) {
+  position: static;
+  background: transparent;
+  text-shadow: none;
+}
+
+/* Se a foto faltar, a legenda continua a ter onde aparecer. */
+.terra-prose figure:has(> figcaption:not(:empty)),
+.ec-editor .ProseMirror figure:has(> figcaption:not(:empty)) {
+  min-height: 3.5rem;
 }
 
 .blog-details .ec-callout,
@@ -383,10 +404,10 @@ body {
 .terra-prose ul { list-style: disc; padding-left: 1.4em; } .terra-prose ol { list-style: decimal; padding-left: 1.4em; }
 .terra-prose blockquote { border-left: 4px solid #9BCB3C; padding: .2em 1em; color: #444; background: #f6faf4; }
 .terra-prose img { max-width: 100%; height: auto; }
-/* Fotos e legendas do texto: iguais às do editor (margens, foto a toda a largura da figura, legenda centrada em itálico). */
-.terra-prose figure { margin: 1.5rem 0; }
+/* Fotos e legendas do texto: iguais às do editor (margens, foto a toda a largura da figura, legenda dentro da foto, centrada em itálico). */
+.terra-prose figure { position: relative; margin: 1.5rem 0; }
 .terra-prose figure img { display: block; width: 100%; height: auto; margin: 0; }
-.terra-prose figcaption { margin-top: 0.5rem; font-size: 13px; font-style: italic; line-height: 1.5; text-align: center; color: #6b7280; padding: 0.4rem 0.75rem; background: #f6faf4; }
+.terra-prose figcaption { position: absolute; right: 0; bottom: 0; left: 0; max-height: 100%; overflow: auto; font-size: 13px; font-style: italic; line-height: 1.5; text-align: center; color: #fff; padding: 0.4rem 0.75rem; background: rgba(0, 0, 0, 0.4); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 .terra-prose figcaption:empty { display: none; }
 
 /* Foto com texto a contornar (esquerda/direita), na leitura e no editor. A largura vem do style="width:NN%" da figura. */
@@ -423,24 +444,6 @@ body {
 .terra-prose img.ec-img-right { float: right; width: 40%; margin: 0.25rem 0 0 1.25rem; }
 .terra-prose img.ec-img-center { display: block; margin-left: auto; margin-right: auto; }
 
-.terra-prose figure.ec-fig-left figcaption,
-.ec-editor .ProseMirror figure.ec-fig-left figcaption {
-  text-align: left;
-}
-
-/* Telemóvel: a foto continua à esquerda/direita como se escolheu no editor, só que nunca passa de metade da largura (senão o texto ficava espremido). */
-@media (max-width: 520px) {
-  .terra-prose figure.ec-fig-left,
-  .terra-prose figure.ec-fig-right {
-    max-width: 50%;
-  }
-  .terra-prose img.ec-img-left, .terra-prose img.ec-img-right { max-width: 50%; }
-  .terra-prose img.ec-img-left { margin-right: 0.75rem; }
-  .terra-prose img.ec-img-right { margin-left: 0.75rem; }
-  .terra-prose figure.ec-fig-left { margin-right: 0.75rem; }
-  .terra-prose figure.ec-fig-right { margin-left: 0.75rem; }
-}
-
 /* Duas fotos lado a lado: toda a largura, sem texto no meio, legenda de cada uma por baixo. */
 .terra-prose .ec-fig-row,
 .ec-editor .ProseMirror .ec-fig-row {
@@ -458,6 +461,21 @@ body {
   min-width: 0;
   width: auto !important;
   margin: 0;
+}
+
+/* Telemóvel: uma só coluna. Fotos à esquerda/direita e lado a lado ficam centradas, a toda a largura, sem texto ao lado. */
+@media (max-width: 767px) {
+  .terra-prose figure.ec-fig-left,
+  .terra-prose figure.ec-fig-right,
+  .terra-prose img.ec-img-left,
+  .terra-prose img.ec-img-right {
+    float: none;
+    display: block;
+    width: 100% !important; /* a largura escolhida no editor vem no style */
+    margin: 1.5rem auto;
+  }
+  .terra-prose .ec-fig-row { flex-direction: column; align-items: stretch; }
+  .terra-prose .ec-fig-row figure { flex: none; width: 100% !important; }
 }
 
 /* Editor: botões sobre a foto (aparecem ao passar o rato ou com a foto selecionada) e canto para mudar o tamanho. */
