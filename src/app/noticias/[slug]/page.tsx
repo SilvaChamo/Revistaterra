@@ -37,7 +37,7 @@ export default async function Artigo({ params }: { params: Promise<{ slug: strin
             {post.image_url && (
               <figure className="relative">
                 <img src={post.image_url} alt={post.image_caption || ''} className="h-[260px] w-full object-cover sm:h-[425px]" />
-                {post.image_caption && <figcaption className="absolute inset-x-0 bottom-0 bg-black/40 px-5 py-2 text-center text-xs italic text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] sm:px-8">{post.image_caption}</figcaption>}
+                {post.image_caption && <figcaption className="absolute inset-x-0 bottom-0 bg-black/40 px-5 py-2 text-center text-[11px] italic text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] sm:px-8 lg:text-xs">{post.image_caption}</figcaption>}
               </figure>
             )}
             <div className="border-t-4 p-5 sm:p-8" style={{ borderColor: GREEN }}>
@@ -45,15 +45,15 @@ export default async function Artigo({ params }: { params: Promise<{ slug: strin
                 <Link href={`/categoria/${slugify(cat)}`}><Tag>{cat}</Tag></Link>
                 {exclusive && <span className="inline-block whitespace-nowrap px-2 py-[3px] text-[9px] font-bold uppercase tracking-wide text-white" style={{ background: GREEN }}>★ Exclusiva</span>}
               </div>
-              <h1 className="mt-3 text-2xl font-extrabold leading-tight text-[#064E3B] sm:text-[34px]">{post.title}</h1>
-              <div className="mt-3 text-xs text-neutral-500">Publicado a {longDate(post.date)} · {post.author_name}</div>
-              {showSummary && <p className="mt-5 text-[17px] font-semibold leading-relaxed text-neutral-700">{post.summary}</p>}
+              <h1 className="mt-3 text-[19px] font-extrabold leading-tight text-[#064E3B] sm:text-[22px] lg:text-[25px] xl:text-[28px]">{post.title}</h1>
+              <div className="mt-3 text-[10px] text-neutral-500 sm:text-[11px] xl:text-xs">Publicado a {longDate(post.date)} · {post.author_name}</div>
+              {showSummary && <p className="mt-5 text-[13px] font-semibold leading-relaxed text-neutral-700 sm:text-[13.5px] lg:text-[14px] xl:text-[15px]">{post.summary}</p>}
               {exclusive ? (
                 <ExclusivaGate slug={post.slug} inicio={inicioDoTexto(cleanContent(post.content))} />
               ) : (
                 <div className="terra-prose mt-6" dangerouslySetInnerHTML={{ __html: cleanContent(post.content) }} />
               )}
-              <p className="mt-6 text-right text-sm font-bold text-neutral-700">Por {post.author_name}</p>
+              <p className="mt-6 text-right text-[12.5px] font-bold text-neutral-700 sm:text-[13px] lg:text-[13.5px] xl:text-sm">Por {post.author_name}</p>
               <ShareBar title={post.title} />
               <CommentsSection slug={post.slug} title={post.title} />
             </div>
