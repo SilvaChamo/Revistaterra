@@ -238,10 +238,10 @@ export default function NewsAdminPage() {
     setPage(1);
   }, [searchQuery, filterCategory, filterDate, filterMissingImage, perPage]);
 
+  // Por baixo da lista, numa só linha: «por página» à esquerda, paginação à direita.
   const pager = (
-    <div className="text-[13px] text-[#50575e]">
-      <Paginacao page={currentPage} pages={totalPages} total={filteredNews.length} unit="notícias" onPage={setPage} />
-      <div className="flex items-center justify-center gap-3 max-md:hidden">
+    <div className="flex items-center gap-3 whitespace-nowrap text-[13px] text-[#50575e]">
+      <div className="flex items-center gap-3 max-md:hidden">
         <label className="flex items-center gap-1.5">
           Por página:
           <AdminSelect
@@ -261,6 +261,9 @@ export default function NewsAdminPage() {
           </AdminSelect>
         </label>
         <span>{filteredNews.length} itens</span>
+      </div>
+      <div className="ml-auto [&>div]:my-0">
+        <Paginacao page={currentPage} pages={totalPages} onPage={setPage} />
       </div>
     </div>
   );
