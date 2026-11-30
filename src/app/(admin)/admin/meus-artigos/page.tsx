@@ -14,6 +14,7 @@ interface NewsItem {
   date: string;
   status: string;
   views?: number;
+  editavel?: boolean;
 }
 
 const STATUS: Record<string, string> = { published: 'Publicado', pending: 'Pendente de revisão', draft: 'Rascunho', archived: 'Arquivado', trash: 'Lixo' };
@@ -56,6 +57,8 @@ export default function MeusArtigosPage() {
   }, [items, query]);
 
   const statusOf = (n: NewsItem) => STATUS[String(n.status).toLowerCase()] || n.status;
+  // O título abre o editor; se não o pode editar, a notícia publicada (as outras não têm página).
+  const destino = (n: NewsItem) => (n.editavel ? `/admin/noticias/editar/${n.id}` : String(n.status).toLowerCase() === 'published' && n.slug ? `/noticias/${n.slug}` : '#');
 
   return (
     <div className="ec-page text-[#2c3338]">
@@ -101,14 +104,14 @@ export default function MeusArtigosPage() {
                 <tr key={n.id} className={`group border-b border-[#f0f0f1] hover:bg-[#f6f7f7] max-md:block max-md:p-3 ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'}`}>
                   <td className="p-3 align-top max-md:block max-md:p-0">
                     <div className="flex min-w-0 flex-col gap-1">
-                      <Link href={`/admin/noticias/editar/${n.id}`} title={n.title} className="line-clamp-2 break-words text-[12px] font-bold leading-snug text-[#2271b1] hover:text-[#135e96] min-[1500px]:text-[14px]">
+                      <Link href={destino(n)} title={n.title} className="line-clamp-2 break-words text-[12px] font-bold leading-snug text-[#2271b1] hover:text-[#135e96] min-[1500px]:text-[14px]">
                         {n.title}
                       </Link>
                       <div className="flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] font-medium leading-none text-[#2271b1] md:invisible md:group-hover:visible [@media(hover:none)]:md:!visible">
-                        <Link href={`/admin/noticias/editar/${n.id}`} className="hover:text-[#135e96]">Editar</Link>
+                        {n.editavel && <Link href={`/admin/noticias/editar/${n.id}`} className="hover:text-[#135e96]">Editar</Link>}
                         {String(n.status).toLowerCase() === 'published' && n.slug && (
                           <>
-                            <span className="text-gray-300">|</span>
+                            {n.editavel && <span className="text-gray-300">|</span>}
                             <Link href={`/noticias/${n.slug}`} target="_blank" className="hover:text-[#135e96]">Ver</Link>
                           </>
                         )}

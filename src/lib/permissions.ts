@@ -75,6 +75,12 @@ export function hasPermission(role: string, permission: string, customPermission
   return DEFAULT_ROLE_PERMISSIONS[role as keyof typeof DEFAULT_ROLE_PERMISSIONS]?.includes(permission) || false;
 }
 
+/** Edita quem tem «editar artigos»; o contribuidor (e o colunista) edita as suas notícias enquanto não estão publicadas. */
+export function canEditNews(role: string, userId: string, news: { author_id?: unknown; status?: unknown } | null): boolean {
+  if (hasPermission(role, 'editar_artigos')) return true;
+  return role === 'contribuidor' && !!news?.author_id && news.author_id === userId && ['draft', 'pending'].includes(String(news.status ?? '').toLowerCase());
+}
+
 // Verifica se uma role pode acessar uma rota
 export function canAccessRoute(role: string, route: string): boolean {
   const routePermissions: Record<string, string[]> = {

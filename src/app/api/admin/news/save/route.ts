@@ -3,7 +3,7 @@ import { refreshSite } from '@/lib/refresh-site';
 import { cookies } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
 import { SESSION_COOKIE, verifySession } from '@/lib/local-session';
-import { hasPermission } from '@/lib/permissions';
+import { canEditNews, hasPermission } from '@/lib/permissions';
 import { isUuid } from '@/lib/api-guard';
 import { normalizeSpaces } from '@/lib/normalize-spaces';
 import { siteAccess } from '@/lib/site-accounts';
@@ -108,8 +108,8 @@ export async function POST(request: Request) {
     const { isEdit, id } = data as { isEdit?: boolean; id?: string };
 
     // 2) Autorização pelo papel (mesmas regras de src/lib/permissions.ts).
-    const permission = isEdit ? 'editar_artigos' : 'criar_artigos';
-    if (!hasPermission(session.role, permission)) {
+    // Ao editar, quem não tem «editar artigos» só passa se a notícia for sua e estiver por publicar (confirmado na base, mais abaixo).
+    if (!hasPermission(session.role, 'criar_artigos') && !(isEdit && hasPermission(session.role, 'editar_artigos'))) {
       return NextResponse.json({ error: 'Não tem permissão para esta operação.' }, { status: 403 });
     }
     const canPublish = hasPermission(session.role, 'publicar_artigos');
@@ -175,7 +175,10 @@ export async function POST(request: Request) {
       }
       
       const updatePayload: any = { ...payload };
-      const { data: current } = await supabaseAdmin.from('news').select('status,category,categories').eq('id', id).eq('site_id', SITE_ID).maybeSingle();
+      const { data: current } = await supabaseAdmin.from('news').select('status,category,categories,author_id').eq('id', id).eq('site_id', SITE_ID).maybeSingle();
+      if (!canEditNews(session.role, session.id, current)) {
+        return NextResponse.json({ error: 'Só pode editar as suas notícias enquanto não estão publicadas.' }, { status: 403 });
+      }
       // Quem escreve notícias não escreve Opinião (um artigo que já é de Opinião pode ser editado por quem tem permissão para o fazer).
       if (!isColumnist && opinionIn(payload.category, payload.categories) && !opinionIn(current?.category, current?.categories)) {
         return NextResponse.json({ error: NOT_OPINION_MSG }, { status: 400 });
