@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Camera, Trash2, Shield, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import SenhaInput from '@/components/Common/SenhaInput';
 
 const ROLES = ['Administrador', 'Editor', 'Actor', 'Subscritor', 'Contribuidor', 'Colunista'];
 
@@ -300,16 +301,16 @@ export default function AddUserPage() {
             <tr className="border-b border-[#f0f0f1]">
               <th className="p-3 text-left text-[13px] font-semibold text-[#1d2327] align-top pt-4">Palavra-passe (obrigatório)</th>
               <td className="p-3">
-                <input type="password" value={password} onChange={e => setPassword(e.target.value)} required
-                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[300px] outline-none focus:border-[#047857]" />
+                <SenhaInput wrapClass="max-w-[300px] max-md:max-w-full" value={password} onChange={e => setPassword(e.target.value)} required
+                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]" />
               </td>
             </tr>
 
             <tr className="border-b border-[#f0f0f1]">
               <th className="p-3 text-left text-[13px] font-semibold text-[#1d2327] align-top pt-4">Confirmar palavra-passe <span className="text-[#d63638]">*</span></th>
               <td className="p-3">
-                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required
-                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[300px] outline-none focus:border-[#047857]" />
+                <SenhaInput wrapClass="max-w-[300px] max-md:max-w-full" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required
+                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]" />
               </td>
             </tr>
 

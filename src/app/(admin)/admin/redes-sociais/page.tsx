@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ChevronDown, CircleAlert, CircleSlash, ExternalLink, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import Spinner from '@/components/Common/Spinner';
+import SenhaInput from '@/components/Common/SenhaInput';
 
 type Share = 'facebook' | 'reels' | 'instagram' | 'linkedin';
 /** Redes sem cartão próprio: só se publica nelas pela Metricool. */
@@ -361,14 +362,25 @@ export default function RedesSociaisPage() {
                         {f.tipo === 'chave' && <span className={`text-[12px] font-normal ${data.keys[f.id as KeyName] === 'em-falta' ? 'text-[#646970]' : 'text-[#065f46]'}`}>({origem(data.keys[f.id as KeyName])})</span>}
                       </span>
                       <span className="flex items-center gap-2">
-                        <input
-                          type={f.segredo ? 'password' : f.tipo === 'perfil' ? 'url' : 'text'}
-                          autoComplete="off"
-                          value={f.tipo === 'perfil' ? perfis[f.id] || '' : chaves[f.id] || ''}
-                          placeholder={f.tipo === 'perfil' ? c.exemplo : data.keys[f.id as KeyName] !== 'em-falta' ? 'Deixe em branco para manter' : ''}
-                          onChange={(e) => (f.tipo === 'perfil' ? setPerfis({ ...perfis, [f.id]: e.target.value }) : setChaves({ ...chaves, [f.id]: e.target.value }))}
-                          className={inputCls}
-                        />
+                        {f.segredo ? (
+                          <SenhaInput
+                            wrapClass="min-w-0 flex-1"
+                            autoComplete="off"
+                            value={f.tipo === 'perfil' ? perfis[f.id] || '' : chaves[f.id] || ''}
+                            placeholder={f.tipo === 'perfil' ? c.exemplo : data.keys[f.id as KeyName] !== 'em-falta' ? 'Deixe em branco para manter' : ''}
+                            onChange={(e) => (f.tipo === 'perfil' ? setPerfis({ ...perfis, [f.id]: e.target.value }) : setChaves({ ...chaves, [f.id]: e.target.value }))}
+                            className={inputCls}
+                          />
+                        ) : (
+                          <input
+                            type={f.tipo === 'perfil' ? 'url' : 'text'}
+                            autoComplete="off"
+                            value={f.tipo === 'perfil' ? perfis[f.id] || '' : chaves[f.id] || ''}
+                            placeholder={f.tipo === 'perfil' ? c.exemplo : data.keys[f.id as KeyName] !== 'em-falta' ? 'Deixe em branco para manter' : ''}
+                            onChange={(e) => (f.tipo === 'perfil' ? setPerfis({ ...perfis, [f.id]: e.target.value }) : setChaves({ ...chaves, [f.id]: e.target.value }))}
+                            className={inputCls}
+                          />
+                        )}
                         {f.tipo === 'perfil' && perfis[f.id] && (
                           <a href={perfis[f.id]} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${c.nome}`} className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#047857] text-[#047857] hover:bg-[#f0f7f4]">
                             <ExternalLink className="h-4 w-4" />

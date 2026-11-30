@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Camera, Trash2, Shield, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import Spinner from '@/components/Common/Spinner';
+import SenhaInput from '@/components/Common/SenhaInput';
 
 const ROLES = ['Administrador', 'Editor', 'Actor', 'Subscritor', 'Contribuidor', 'Colunista'];
 
@@ -425,8 +426,8 @@ export default function EditUserPage() {
             <tr className="border-b border-[#f0f0f1]">
               <th className="p-3 text-left text-[13px] font-semibold text-[#1d2327] align-top pt-4">Nova palavra-passe</th>
               <td className="p-3">
-                <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[300px] outline-none focus:border-[#047857]"
+                <SenhaInput wrapClass="max-w-[300px] max-md:max-w-full" value={newPassword} onChange={e => setNewPassword(e.target.value)}
+                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]"
                   placeholder="Deixe em branco para não alterar" />
               </td>
             </tr>
@@ -434,8 +435,8 @@ export default function EditUserPage() {
             <tr className="border-b border-[#f0f0f1]">
               <th className="p-3 text-left text-[13px] font-semibold text-[#1d2327] align-top pt-4">Confirmar palavra-passe</th>
               <td className="p-3">
-                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
-                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[300px] outline-none focus:border-[#047857]"
+                <SenhaInput wrapClass="max-w-[300px] max-md:max-w-full" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                  className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]"
                   placeholder="Repita a nova palavra-passe" />
                 {newPassword && confirmPassword && newPassword !== confirmPassword && (
                   <p className="text-[11px] text-[#d63638] mt-1">As palavras-passe não coincidem.</p>

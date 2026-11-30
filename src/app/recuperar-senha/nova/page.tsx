@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, ChevronRight, Loader2, Lock } from 'lucide-react';
+import SenhaInput from '@/components/Common/SenhaInput';
 
 function Form() {
   const token = useSearchParams().get('token') || '';
@@ -63,13 +64,12 @@ function Form() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
+                    <SenhaInput
                       required
-                      type="password"
                       autoComplete="new-password"
                       minLength={8}
                       maxLength={128}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 focus:ring-2 focus:ring-[#047857] focus:border-transparent outline-none"
+                      className="w-full pl-10 py-2 border border-gray-300 focus:ring-2 focus:ring-[#047857] focus:border-transparent outline-none"
                       value={i === 0 ? password : again}
                       onChange={(e) => (i === 0 ? setPassword(e.target.value) : setAgain(e.target.value))}
                     />

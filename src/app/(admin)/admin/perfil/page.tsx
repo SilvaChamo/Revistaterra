@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Camera, Trash2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import Spinner from '@/components/Common/Spinner';
+import SenhaInput from '@/components/Common/SenhaInput';
 
 const ROLES = ['Administrador', 'Editor', 'Actor', 'Subscritor', 'Contribuidor', 'Colunista'];
 
@@ -466,11 +467,10 @@ export default function MeuPerfilPage() {
                 <div className="py-3 border-b border-[#f0f0f1]">
                   <dt className="text-[13px] font-semibold text-[#1d2327] mb-1">Nova palavra-passe</dt>
                   <dd>
-                    <input 
-                      type="password" 
+                    <SenhaInput wrapClass="max-w-[280px] max-md:max-w-full"
                       value={newPassword} 
                       onChange={e => setNewPassword(e.target.value)}
-                      className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[280px] outline-none focus:border-[#047857]"
+                      className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]"
                       placeholder="Deixe em branco para não alterar"
                     />
                   </dd>
@@ -478,11 +478,10 @@ export default function MeuPerfilPage() {
                 <div className="py-3 border-b border-[#f0f0f1]">
                   <dt className="text-[13px] font-semibold text-[#1d2327] mb-1">Confirmar palavra-passe</dt>
                   <dd>
-                    <input 
-                      type="password" 
+                    <SenhaInput wrapClass="max-w-[280px] max-md:max-w-full"
                       value={confirmPassword} 
                       onChange={e => setConfirmPassword(e.target.value)}
-                      className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full max-w-[280px] outline-none focus:border-[#047857]"
+                      className="h-8 px-2 border border-[#ccd0d4] rounded-md text-[13px] w-full outline-none focus:border-[#047857]"
                       placeholder="Repita a nova palavra-passe"
                     />
                     {newPassword && confirmPassword && newPassword !== confirmPassword && (
