@@ -432,7 +432,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
 
       <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-5">
         {/* Main Content Area */}
-        <div className="flex-1 space-y-5">
+        <div className="min-w-0 flex-1 space-y-5">
           {/* Título: campo de texto que cresce com o que se escreve e que também se pode redimensionar à mão (puxar o canto). Enter não cria linha nova. */}
           <textarea
             ref={titleRef}
@@ -473,7 +473,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
         </div>
 
         {/* Sidebar */}
-        <div className="w-full lg:w-[280px] flex flex-col gap-5">
+        {/* Em ecrãs menores a coluna encolhe inteira (largura, letra e espaços), na proporção. */}
+        <div className="w-full lg:w-[280px] lg:shrink-0 lg:[zoom:0.8] min-[1280px]:[zoom:0.9] min-[1440px]:[zoom:1] flex flex-col gap-5">
 
           {/* Publish Box */}
           <div style={cardPosition('publish')} className="bg-white border border-[#ccd0d4] rounded-[8px] shadow-sm">
