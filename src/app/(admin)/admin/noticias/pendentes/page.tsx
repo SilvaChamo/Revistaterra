@@ -50,11 +50,12 @@ export default function PendingNewsPage() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
+        body: JSON.stringify({ id, status, share: status === 'published' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível actualizar a notícia.');
       setNews((list) => list.filter((n) => n.id !== id));
+      if (data.redes) alert(`Notícia publicada.${data.redes}`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao actualizar.');
     } finally {

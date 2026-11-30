@@ -6,6 +6,9 @@ import { hasPermission } from '@/lib/permissions';
 import { restoredStatus, storedStatus } from '@/lib/news-status';
 import { alterarLinha, lerLinha } from '@/lib/assinaturas';
 import { EXTRAS_SLUG, lembrarEstados, type NewsExtras } from '@/lib/news-extras';
+import { shareEverywhere } from '@/lib/noticias-email';
+
+export const maxDuration = 60; // publicar nas Pendentes pode esperar pelas redes sociais
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 // Supports both new format (sb_secret_...) and legacy JWT
@@ -21,7 +24,7 @@ export async function POST(req: NextRequest) {
   const guard = await requireAuth('publicar_artigos', 'rever_artigos');
   if ('error' in guard) return guard.error;
   try {
-    const { id, ids, status } = await req.json();
+    const { id, ids, status, share } = await req.json();
 
     if (typeof status !== 'string' || !ALLOWED_STATUS.includes(status.toLowerCase())) {
       return NextResponse.json({ error: 'Status inválido' }, { status: 400 });
@@ -83,7 +86,10 @@ export async function POST(req: NextRequest) {
       await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => lembrarEstados(c, targetIds.map((id): [string, null] => [id, null]))).catch(() => {});
     }
     refreshSite(); // publicar, despublicar ou arquivar reflecte-se logo no site público
-    return NextResponse.json({ success: true, updated: targetIds.length });
+    // Só o botão «Publicar» das Pendentes pede a partilha, e uma notícia de cada vez, na primeira publicação.
+    const nova = share === true && key === 'published' && targetIds.length === 1 && ['pending', 'draft'].includes(String(rows?.[0]?.status).toLowerCase());
+    const redes = nova ? await shareEverywhere(targetIds[0]) : '';
+    return NextResponse.json({ success: true, updated: targetIds.length, redes });
   } catch (err: any) {
     console.error('Erro ao atualizar status:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

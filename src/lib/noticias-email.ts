@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html';
 import { compressImageBuffer } from '@/lib/compress-image-server';
 import { fetchNewsMails, mailConfigured, type NewsMail } from '@/lib/redaccao-mail';
 import { parseNewsDocx, plainText, type ParsedNews } from '@/lib/noticias-docx';
-import { NETWORKS, loadSettings, readRow, shareNews, writeRow } from '@/lib/social';
+import { NETWORKS, configured, loadSettings, readRow, shareNews, writeRow } from '@/lib/social';
 import { refreshSite } from '@/lib/refresh-site';
 
 /**
@@ -94,10 +94,11 @@ async function insertNews(row: Record<string, unknown>) {
   return { data: null, error: { message: 'Colunas em falta na tabela news.' } };
 }
 
-async function shareEverywhere(id: string): Promise<string> {
+/** Partilha em todas as redes activas (ligadas e com chaves) uma notícia acabada de publicar; devolve o resumo para mostrar. */
+export async function shareEverywhere(id: string): Promise<string> {
   try {
-    const s = await loadSettings();
-    const wanted = NETWORKS.filter((n) => s[n]);
+    const [s, ligadas] = await Promise.all([loadSettings(), configured()]);
+    const wanted = NETWORKS.filter((n) => s[n] && ligadas[n]);
     if (!wanted.length) return '';
     const res = await shareNews(id, wanted);
     const ok = res.filter((r) => r.status === 'ok').length;
