@@ -12,6 +12,7 @@ import dynamic from 'next/dynamic';
 import Spinner from '@/components/Common/Spinner';
 import { TITLE_MAX } from '@/lib/news-limits';
 import { DEFAULT_CATEGORIES } from '@/lib/site-categories';
+import type { Recorte } from '@/lib/news-extras';
 import { hasPermission } from '@/lib/permissions';
 import AdminSelect from '@/components/Admin/AdminSelect';
 import {
@@ -121,6 +122,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
   const [cropOpen, setCropOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [originalImage, setOriginalImage] = useState<string | null>(null); // foto antes do recorte, para a repor
+  const [cropRect, setCropRect] = useState<CropRect | null>(null); // área recortada, para a voltar a editar
+  const forgetCrop = () => { setOriginalImage(null); setCropRect(null); };
   // Foto vinda do computador: aparece logo e segue para a biblioteca em segundo plano.
   const pendingImage = useRef<Promise<string> | null>(null);
   const [imageStatus, setImageStatus] = useState<'' | 'uploading' | 'failed'>('');
@@ -133,6 +136,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     pendingImage.current = job;
     job
       .then((finalUrl) => {
+        setOriginalImage((o) => (o === img.url ? finalUrl : o)); // recortada antes de acabar o envio
         if (pendingImage.current !== job) return; // entretanto escolheu outra foto
         pendingImage.current = null;
         setImageStatus('');
@@ -147,6 +151,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
       const file = await cropImage(source, rect, 'destaque-recorte');
       chooseImage({ url: URL.createObjectURL(file), uploading: uploadToLibrary(file, formData.title) });
       setOriginalImage(source);
+      setCropRect(rect);
     } catch (err) {
       alert((err as Error).message || 'Não foi possível recortar a foto.');
     }
@@ -231,6 +236,9 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     if (d?.formData) next = { ...next, ...d.formData };
     if (d?.pick?.url) next.image_url = d.pick.url;
     if (Object.keys(next).length) setFormData((prev) => ({ ...prev, ...next }));
+    // Recorte gravado antes: volta a poder editar-se ou repor-se, se a foto ainda for a mesma.
+    const crop = initialData?.recorte as Recorte | null | undefined;
+    if (crop && next.image_url === crop.url) { setOriginalImage(crop.original); setCropRect(crop.rect); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData, isEdit]);
 
@@ -371,6 +379,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
           ...formData,
           ...(isColumnist ? { category: 'Opinião', categories: ['opiniao'], featured: false } : {}),
           image_url: imageUrl,
+          recorte: originalImage && cropRect ? { original: originalImage, rect: cropRect } : null,
           status: authUser ? status : undefined,
           isEdit,
           site_id: SITE_ID,
@@ -636,8 +645,8 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                     <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
                       <BotaoFoto label="Substituir" icon={RefreshCw} onClick={() => setIsImageSelectorOpen(true)} />
                       <BotaoFoto label="Recortar" icon={Crop} onClick={() => setCropOpen(true)} />
-                      {originalImage && <BotaoFoto label="Repor" icon={RotateCcw} onClick={() => { chooseImage({ url: originalImage }); setOriginalImage(null); }} />}
-                      <BotaoFoto label="Eliminar" icon={Trash2} className="hover:bg-[#d63638]" onClick={() => { pendingImage.current = null; setImageStatus(''); setOriginalImage(null); setFormData({ ...formData, image_url: '' }); }} />
+                      {originalImage && <BotaoFoto label="Repor" icon={RotateCcw} onClick={() => { chooseImage({ url: originalImage }); forgetCrop(); }} />}
+                      <BotaoFoto label="Eliminar" icon={Trash2} className="hover:bg-[#d63638]" onClick={() => { pendingImage.current = null; setImageStatus(''); forgetCrop(); setFormData({ ...formData, image_url: '' }); }} />
                     </div>
                   </div>
                   <label className="block text-[12px] font-semibold text-[#50575e]">
@@ -696,7 +705,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
         />
       )}
 
-      {cropOpen && formData.image_url && <CropDialog src={originalImage || formData.image_url} onConfirm={cropFeatured} onClose={() => setCropOpen(false)} />}
+      {cropOpen && formData.image_url && <CropDialog src={originalImage || formData.image_url} initial={originalImage ? cropRect : null} onConfirm={cropFeatured} onClose={() => setCropOpen(false)} />}
 
       {/* Escolher a foto: Galeria ou Computador */}
       {isImageSelectorOpen && (
@@ -706,7 +715,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
           target="featured"
           onBeforeLeave={saveDraft}
           onClose={() => setIsImageSelectorOpen(false)}
-          onChoose={(img) => { setOriginalImage(null); chooseImage(img); }}
+          onChoose={(img) => { forgetCrop(); chooseImage(img); }}
         />
       )}
     </div>

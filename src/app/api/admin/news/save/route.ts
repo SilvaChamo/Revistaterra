@@ -9,6 +9,8 @@ import { normalizeSpaces } from '@/lib/normalize-spaces';
 import { siteAccess } from '@/lib/site-accounts';
 import { checkNewsText } from '@/lib/news-limits';
 import { newsStatus } from '@/lib/news-status';
+import { alterarLinha } from '@/lib/assinaturas';
+import { applyExtras, recorteValido, EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -76,6 +78,17 @@ async function saveWithColumnFallback(
     dropped.push(column);
   }
   return { data: null, error: { message: 'Demasiadas colunas em falta na tabela news.' }, warning: undefined as string | undefined };
+}
+
+/** Guarda o recorte da foto (fora da tabela `news`). A notícia já está gravada: uma falha aqui só dá aviso. */
+async function saveExtras(id: unknown, change: Parameters<typeof applyExtras>[2]): Promise<string | undefined> {
+  if (!id || Object.values(change).every((v) => v === undefined)) return;
+  try {
+    await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => applyExtras(c, String(id), change));
+  } catch (e) {
+    console.error('Error saving news extras:', e);
+    return 'A notícia foi guardada, mas as opções da foto não ficaram registadas. Grave de novo.';
+  }
 }
 
 /** Faz a home, as categorias e a página de leitura mostrarem logo a notícia nova/editada. */
@@ -149,6 +162,9 @@ export async function POST(request: Request) {
       }
     }
 
+    // Só o editor completo manda `recorte` (a edição rápida não o apaga).
+    const extras = { recorte: data.recorte === undefined ? undefined : recorteValido(data.recorte, payload.image_url) };
+
     if (isEdit) {
       if (!id) {
         return NextResponse.json({ error: 'ID is required for editing' }, { status: 400 });
@@ -173,8 +189,9 @@ export async function POST(request: Request) {
       );
 
       if (error) throw error;
+      const extrasWarning = updateData?.length ? await saveExtras(id, extras) : undefined;
       refreshPublicPages();
-      return NextResponse.json({ success: true, data: updateData, warning });
+      return NextResponse.json({ success: true, data: updateData, warning: warning || extrasWarning });
     } else {
       if (!isColumnist && opinionIn(payload.category, payload.categories)) {
         return NextResponse.json({ error: NOT_OPINION_MSG }, { status: 400 });
@@ -197,8 +214,9 @@ export async function POST(request: Request) {
       );
 
       if (error) throw error;
+      const extrasWarning = await saveExtras(insertData?.[0]?.id, extras);
       refreshPublicPages();
-      return NextResponse.json({ success: true, data: insertData, warning });
+      return NextResponse.json({ success: true, data: insertData, warning: warning || extrasWarning });
     }
   } catch (error: any) {
     console.error('Error saving news:', error);

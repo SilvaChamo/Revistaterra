@@ -5,6 +5,8 @@ import { requireAuth } from '@/lib/api-guard';
 import { hasPermission } from '@/lib/permissions';
 import { sameAuthor } from '@/lib/columnist-utils';
 import { displayNameOf } from '@/lib/display-name';
+import { lerLinha } from '@/lib/assinaturas';
+import { EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
 
 const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID || 'revistaterra';
 
@@ -48,7 +50,9 @@ export async function GET(req: NextRequest) {
   if (id) {
     const { data } = await supabaseAdmin.from('news').select('*').eq('id', id).eq('site_id', SITE_ID).maybeSingle();
     const visible = data && (hasPermission(guard.session.role, 'editar_artigos') || String(data.status || 'published').toLowerCase() === 'published');
-    return visible ? NextResponse.json({ item: data }) : NextResponse.json({ error: 'Notícia não encontrada' }, { status: 404 });
+    if (!visible) return NextResponse.json({ error: 'Notícia não encontrada' }, { status: 404 });
+    const extras = await lerLinha<NewsExtras>(EXTRAS_SLUG).catch(() => null);
+    return NextResponse.json({ item: { ...data, recorte: extras?.recortes?.[String(data.id)] ?? null } });
   }
 
   // Com `?q=` a pesquisa corre aqui, em todo o texto da notícia (todos os estados). Com `&ids=1` devolve só os ids.
