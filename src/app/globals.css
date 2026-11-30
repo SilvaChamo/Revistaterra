@@ -472,6 +472,7 @@ body {
   left: 6px;
   right: 6px;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
   z-index: 5;
 }
