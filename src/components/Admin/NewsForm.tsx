@@ -612,7 +612,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                   Adicionar categoria
                 </button>
                 {addingCategory && (
-                  <div className="mt-2 flex items-center gap-1.5">
+                  <div className="mt-2 flex items-stretch gap-1.5">
                     <input
                       type="text"
                       autoFocus
@@ -624,7 +624,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                       placeholder="Nova categoria"
                       className="h-7 min-w-0 flex-1 border border-[#8c8f94] px-2 text-[12px] focus:border-[#047857] focus:outline-none"
                     />
-                    <button type="button" onClick={addCategory} disabled={!newCategory.trim()} className="h-7 shrink-0 border border-[#ccd0d4] px-2.5 text-[12px] text-[#047857] hover:border-[#047857] disabled:opacity-50">Guardar</button>
+                    <button type="button" onClick={addCategory} disabled={!newCategory.trim()} className="min-h-[1.75rem] shrink-0 border border-[#ccd0d4] px-2.5 text-[12px] text-[#047857] hover:border-[#047857] disabled:opacity-50">Guardar</button>
                   </div>
                 )}
                 {categoryNote && <p className="mt-1.5 text-[12px] text-[#646970]">{categoryNote}</p>}
