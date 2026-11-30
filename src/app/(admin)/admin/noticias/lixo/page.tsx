@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { supabase, SITE_ID } from '@/lib/supabase';
 import Link from 'next/link';
 import { RefreshCw, RotateCcw, Trash2, AlertTriangle } from 'lucide-react';
 import Spinner from '@/components/Common/Spinner';
@@ -23,13 +22,11 @@ export default function LixoPage() {
 
   const loadNews = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('news')
-      .select('*')
-      .eq('site_id', SITE_ID)
-      .eq('status', 'Trash')
-      .order('date', { ascending: false });
-    if (!error) setNews(data || []);
+    // Pelo servidor: o browser só lê as publicadas.
+    const res = await fetch('/api/admin/news/list?estado=trash', { cache: 'no-store' }).catch(() => null);
+    const body = await res?.json().catch(() => null);
+    if (res?.ok) setNews(body?.items || []);
+    else alert(body?.error || 'Não foi possível ler o lixo.');
     setLoading(false);
   };
 
@@ -46,11 +43,11 @@ export default function LixoPage() {
   };
 
   const restore = async (ids: string[]) => {
-    if (!confirm(`Restaurar ${ids.length} notícia(s)?`)) return;
+    if (!confirm(`Restaurar ${ids.length} notícia(s)? Cada uma volta ao estado que tinha (sem esse registo, fica em rascunho).`)) return;
     const res = await fetch('/api/admin/news/status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids, status: 'Published' }),
+      body: JSON.stringify({ ids, status: 'restore' }),
     });
     if (res.ok) {
       setNews(prev => prev.filter(n => !ids.includes(n.id)));

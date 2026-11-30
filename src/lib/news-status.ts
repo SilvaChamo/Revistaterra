@@ -9,6 +9,12 @@ export function storedStatus(v: unknown): string {
   return STORED[key] ?? (key === 'trash' ? 'Trash' : key);
 }
 
+/** Estado a que a notícia volta quando sai do lixo; sem saber qual era, fica em rascunho (nunca vai para o ar sozinha). */
+export function restoredStatus(previous: unknown): string {
+  const key = String(previous ?? '').toLowerCase();
+  return Object.hasOwn(STORED, key) ? STORED[key] : 'Draft';
+}
+
 /** Estado a gravar numa notícia. Sem `status` na resposta, fica o que lá está. */
 export function newsStatus(asked: unknown, canPublish: boolean, current?: unknown): Decision {
   const now = String(current ?? '').toLowerCase();

@@ -4,7 +4,7 @@ export type CropRect = { x: number; y: number; width: number; height: number };
 /** `url` é a foto recortada que a notícia usa; `original` e `rect` permitem voltar a editar ou repor. */
 export type Recorte = { url: string; original: string; rect: CropRect };
 /** Todas as notícias publicadas vão ao destaque da página inicial; `semDestaque` lista as excepções. */
-export type NewsExtras = { semDestaque?: string[]; recortes?: Record<string, Recorte> };
+export type NewsExtras = { semDestaque?: string[]; recortes?: Record<string, Recorte>; antesDoLixo?: Record<string, string> };
 
 const MAX = 500; // shortcut: guarda só as 500 notícias mais recentes; passar a tabela própria se for pouco
 const isUrl = (v: unknown): v is string => typeof v === 'string' && v.length <= 600 && /^(https?:\/\/|\/)\S+$/.test(v);
@@ -37,4 +37,14 @@ export function applyExtras(current: NewsExtras | null, id: string, change: { de
     next.recortes = Object.fromEntries(entries.slice(-MAX));
   }
   return next;
+}
+
+/** Guarda o estado que cada notícia tinha ao ir para o lixo; `null` esquece-o, depois de restaurada. */
+export function lembrarEstados(current: NewsExtras | null, changes: [string, string | null][]): NewsExtras {
+  const antes = { ...current?.antesDoLixo };
+  for (const [id, status] of changes) {
+    delete antes[id];
+    if (status) antes[id] = status;
+  }
+  return { ...current, antesDoLixo: Object.fromEntries(Object.entries(antes).slice(-MAX)) };
 }

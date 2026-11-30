@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { applyExtras, recorteValido, comDestaque } = await import('../src/lib/news-extras.ts');
+const { applyExtras, recorteValido, comDestaque, lembrarEstados } = await import('../src/lib/news-extras.ts');
 
 const rect = { x: 10, y: 0, width: 200, height: 100 };
 
@@ -28,4 +28,10 @@ test('todas as notícias vão ao destaque menos as marcadas «Não destacar»', 
   const fora = applyExtras(null, 'a', { destacar: false });
   assert.deepEqual(comDestaque(posts, fora), [{ id: 'b' }]);
   assert.deepEqual(comDestaque(posts, applyExtras(fora, 'a', { destacar: true })), posts);
+});
+
+test('o estado de antes do lixo guarda-se e esquece-se depois de restaurar', () => {
+  const guardado = lembrarEstados({ semDestaque: ['a'] }, [['n1', 'pending'], ['n2', 'Draft']]);
+  assert.deepEqual(guardado, { semDestaque: ['a'], antesDoLixo: { n1: 'pending', n2: 'Draft' } });
+  assert.deepEqual(lembrarEstados(guardado, [['n1', null]]).antesDoLixo, { n2: 'Draft' });
 });

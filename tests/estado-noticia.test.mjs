@@ -34,3 +34,10 @@ test('cada estado grava-se sempre com a mesma grafia', async () => {
   const { storedStatus } = await import('../src/lib/news-status.ts');
   for (const [escrito, gravado] of [['Published', 'published'], ['PENDING', 'pending'], ['draft', 'Draft'], ['archived', 'Archived'], ['trash', 'Trash'], ['Trash', 'Trash']]) assert.equal(storedStatus(escrito), gravado);
 });
+
+test('do lixo volta ao estado anterior; sem ele, a rascunho', async () => {
+  const { restoredStatus } = await import('../src/lib/news-status.ts');
+  assert.equal(restoredStatus('published'), 'published');
+  assert.equal(restoredStatus('pending'), 'pending');
+  for (const v of [undefined, null, '', 'Trash', 'toString']) assert.equal(restoredStatus(v), 'Draft');
+});

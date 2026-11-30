@@ -74,8 +74,12 @@ export async function GET(req: NextRequest) {
     const base = 'id,title,slug,category,date,image_url,summary,views';
     let data: any[] | null = null;
     let error: { message: string } | null = null;
+    // `?estado=archived` ou `trash`: o filtro vai à base, porque a lista sem ele só traz as 1000 notícias mais recentes.
+    const estado = req.nextUrl.searchParams.get('estado')?.toLowerCase().replace(/[^a-z]/g, '');
     for (const extra of [',categories,status,author_name', ',status,author_name', ',status', '']) {
-      const res = await supabaseAdmin.from('news').select(`${base}${extra}`).eq('site_id', SITE_ID).order('date', { ascending: false });
+      let query = supabaseAdmin.from('news').select(`${base}${extra}`).eq('site_id', SITE_ID);
+      if (estado) query = query.ilike('status', estado);
+      const res = await query.order('date', { ascending: false });
       data = res.data as any[] | null;
       error = res.error;
       if (!error || !/categories|status|author_name/i.test(error.message)) break;
@@ -85,15 +89,12 @@ export async function GET(req: NextRequest) {
       // não as vê misturadas com as notícias. Quem só escreve (contribuidor, colunista) continua a ver os seus artigos todos.
       const opinion = (r: any) => String(r.category ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() === 'opiniao';
       const onlyOpinion = req.nextUrl.searchParams.get('tipo') === 'opiniao';
-      // `?estado=archived`: só as notícias nesse estado, de todas as categorias (página das arquivadas).
-      const estado = req.nextUrl.searchParams.get('estado');
       const hideOpinion = !estado && !onlyOpinion && req.nextUrl.searchParams.get('meus') !== '1' && hasPermission(guard.session.role, 'publicar_artigos');
       // `?meus=1`: só os artigos do próprio (pelo nome de autor da conta), de qualquer categoria e estado.
       const mine = req.nextUrl.searchParams.get('meus') === '1' ? await myAuthorName(guard.session.id, guard.session.name) : null;
       const items = (data as any[])
         .filter((r) => mine === null || sameAuthor(String(r.author_name ?? ''), mine))
         .filter((r) => !matchIds || matchIds.has(String(r.id)))
-        .filter((r) => !estado || String(r.status ?? '').toLowerCase() === estado)
         .filter((r) => (onlyOpinion ? opinion(r) : hideOpinion ? !opinion(r) : true))
         .map((r) => ({ ...r, status: r.status || 'Published' }));
       return NextResponse.json({ items, source: 'supabase' });
