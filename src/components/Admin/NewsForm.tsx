@@ -583,7 +583,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                 <span className="font-semibold text-[#2c3338]">Não destacar notícia</span>
               </label>
               <div className="flex border-b border-[#ccd0d4]">
-                <button type="button" className="px-3 py-1.5 font-medium border border-b-white bg-white -mb-px rounded-t">Todas as categorias</button>
+                <button type="button" className="shrink-0 whitespace-nowrap px-2 py-1.5 text-[12px] font-medium border border-b-white bg-white -mb-px rounded-t">Todas as categorias</button>
                 <span className="ml-auto self-center px-3 text-[12px] text-[#646970]">Pode escolher várias; a 1.ª é a principal</span>
               </div>
               <div className="p-3 bg-white max-h-80 overflow-y-auto">
