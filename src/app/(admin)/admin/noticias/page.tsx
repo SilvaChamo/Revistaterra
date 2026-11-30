@@ -61,9 +61,6 @@ function seoChecks(n: NewsItem) {
   ];
 }
 
-const SEP = "max-md:before:content-['·_'] max-md:before:text-gray-400";
-const LBL = "max-md:before:font-normal max-md:before:text-gray-500 max-md:before:content-[attr(data-label)_':_']";
-
 export default function NewsAdminPage() {
   const [news, setNews] = useState<NewsItem[]>(() => adminCacheGet<NewsItem[]>('news') ?? []);
   // Confirmação na própria página: os diálogos nativos do navegador podem não aparecer e a acção ficava sem efeito.
@@ -540,8 +537,8 @@ export default function NewsAdminPage() {
 
       {/* Tabela de Artigos */}
       <div className="bg-white border border-[#ccd0d4] rounded-md overflow-hidden">
-        <table className="ec-cards w-full border-collapse text-[13px] md:text-[12px] min-[1500px]:text-[13px] max-md:block">
-          <thead className="max-md:hidden">
+        <table className="w-full border-collapse text-[12px] min-[1500px]:text-[13px]">
+          <thead>
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
               <th className="p-2 w-10 text-center">
                 <input
@@ -550,14 +547,14 @@ export default function NewsAdminPage() {
                   onChange={toggleSelectAll}
                 />
               </th>
-              <th className="p-3 md:px-2 min-[1500px]:px-3 min-[1500px]:min-w-[300px]">Título</th>
-              <th className="p-3 md:px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-40">Categorias</th>
-              <th className="p-3 md:px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-48">Data</th>
-              <th className="p-3 md:px-2 min-[1500px]:px-3 w-20 min-[1500px]:w-32">Hits</th>
-              <th className="p-3 md:pl-2 min-[1500px]:pl-3 pr-5 w-24">SEO</th>
+              <th className="p-3 px-2 min-[1500px]:px-3 min-[1500px]:min-w-[300px]">Título</th>
+              <th className="p-3 px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-40">Categorias</th>
+              <th className="p-3 px-2 min-[1500px]:px-3 w-24 min-[1500px]:w-48">Data</th>
+              <th className="p-3 px-2 min-[1500px]:px-3 w-20 min-[1500px]:w-32">Hits</th>
+              <th className="p-3 pl-2 min-[1500px]:pl-3 pr-5 w-24">SEO</th>
             </tr>
           </thead>
-          <tbody className="max-md:block">
+          <tbody>
             {loading && news.length === 0 ? (
               <SkeletonTableRow columns={6} />
             ) : errorMsg ? (
@@ -567,33 +564,33 @@ export default function NewsAdminPage() {
             ) : (
               visibleNews.map((item, idx) => (
                 <React.Fragment key={item.id}>
-                  <tr className={`group max-md:block max-md:p-3 border-b border-[#f0f0f1] hover:bg-[#f6f7f7] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'} ${selectedIds.has(item.id) ? 'bg-green-50' : ''}`}>
-                    <td className="p-2 text-center align-top pt-4 max-md:block max-md:p-0 max-md:pb-2 max-md:text-left max-md:[&_input]:h-5 max-md:[&_input]:w-5">
+                  <tr className={`group border-b border-[#f0f0f1] hover:bg-[#f6f7f7] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'} ${selectedIds.has(item.id) ? 'bg-green-50' : ''}`}>
+                    <td className="p-2 text-center align-top pt-4">
                       <input
                         type="checkbox"
                         checked={selectedIds.has(item.id)}
                         onChange={() => toggleSelect(item.id)}
                       />
                     </td>
-                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top max-md:block max-md:p-0">
-                      <div className="flex items-center gap-3 md:gap-2 min-[1500px]:gap-3 max-md:flex-col max-md:items-stretch max-md:gap-2">
+                    <td className="p-3 px-2 min-[1500px]:px-3 align-top">
+                      <div className="flex items-center gap-2 min-[1500px]:gap-3">
                         {item.image_url ? (
-                          <div className="w-14 h-14 flex-shrink-0 border border-[#ccd0d4] bg-gray-50 overflow-hidden shadow-sm max-md:h-44 max-md:w-full">
+                          <div className="w-14 h-14 flex-shrink-0 border border-[#ccd0d4] bg-gray-50 overflow-hidden shadow-sm">
                             <img src={item.image_url} className="w-full h-full object-cover" alt="" />
                           </div>
                         ) : (
-                          <div className="w-14 h-14 flex-shrink-0 border border-dashed border-amber-300 bg-amber-50 rounded flex items-center justify-center max-md:h-24 max-md:w-full">
+                          <div className="w-14 h-14 flex-shrink-0 border border-dashed border-amber-300 bg-amber-50 rounded flex items-center justify-center">
                             <AlertTriangle className="w-6 h-6 text-amber-500" />
                           </div>
                         )}
-                        <div className="flex flex-col gap-1 min-w-0 max-md:w-full">
+                        <div className="flex flex-col gap-1 min-w-0">
                           <div className="flex items-center gap-2">
                             {item.status === 'Archived' && <Recycle className="w-4 h-4 text-gray-400" />}
                             <Link href={`/admin/noticias/editar/${item.id}`} title={item.title} className="text-[#047857] font-bold text-[12px] min-[1500px]:text-[14px] leading-snug hover:text-[#065f46] line-clamp-2 break-words">
                               {item.title}
                             </Link>
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 md:gap-x-[3px] min-[1500px]:gap-x-1.5 whitespace-nowrap md:invisible md:group-hover:visible [@media(hover:none)]:md:!visible text-[11px] md:text-[10px] min-[1500px]:text-[11px] leading-none font-medium text-[#047857]">
+                          <div className="flex flex-wrap max-md:flex-nowrap items-center gap-y-1 gap-x-[3px] min-[1500px]:gap-x-1.5 whitespace-nowrap md:invisible md:group-hover:visible [@media(hover:none)]:md:!visible text-[10px] min-[1500px]:text-[11px] leading-none font-medium text-[#047857]">
                             <Link href={`/admin/noticias/editar/${item.id}`} className="hover:text-[#065f46]">Editar</Link>
                             <span className="text-gray-300">|</span>
                             <button onClick={() => handleQuickEdit(item)} className="hover:text-[#065f46]">Edição rápida</button>
@@ -613,7 +610,7 @@ export default function NewsAdminPage() {
                         </div>
                       </div>
                     </td>
-                    <td data-label="Categoria" className={`p-3 md:px-2 min-[1500px]:px-3 align-top max-md:inline-block max-md:p-0 max-md:pt-2 max-md:pr-1 max-md:text-[11px] ${LBL}`}>
+                    <td className="p-3 px-2 min-[1500px]:px-3 align-top">
                       <button
                         onClick={() => setFilterCategory(item.category)}
                         className="text-[#047857] hover:text-[#065f46] capitalize text-left"
@@ -626,13 +623,13 @@ export default function NewsAdminPage() {
                         </button>
                       ))}
                     </td>
-                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top text-[#50575e] max-md:inline-block max-md:p-0 max-md:pt-2 max-md:text-[11px]">
-                      <div className="flex flex-col leading-tight max-md:flex-row max-md:gap-1">
-                        <span className={SEP}>{item.status === 'Draft' ? 'Rascunho' : item.status === 'Archived' ? 'Arquivado' : String(item.status).toLowerCase() === 'scheduled' ? 'Agendada' : String(item.status).toLowerCase() === 'pending' ? 'Pendente' : 'Publicado'}</span>
-                        <span className={SEP}>{new Date(item.date).toLocaleDateString('pt-PT')}<span className="max-md:hidden"> às {new Date(item.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span></span>
+                    <td className="p-3 px-2 min-[1500px]:px-3 align-top text-[#50575e]">
+                      <div className="flex flex-col leading-tight">
+                        <span>{item.status === 'Draft' ? 'Rascunho' : item.status === 'Archived' ? 'Arquivado' : String(item.status).toLowerCase() === 'scheduled' ? 'Agendada' : String(item.status).toLowerCase() === 'pending' ? 'Pendente' : 'Publicado'}</span>
+                        <span>{new Date(item.date).toLocaleDateString('pt-PT')}<span> às {new Date(item.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span></span>
                       </div>
                     </td>
-                    <td className="p-3 md:px-2 min-[1500px]:px-3 align-top text-[#50575e] max-md:hidden">
+                    <td className="p-3 px-2 min-[1500px]:px-3 align-top text-[#50575e]">
                       <div className="flex flex-col items-start">
                         <svg className="w-5 h-5 text-green-600 mb-1" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M5 19h14V5H5v14zm2-2v-4h2v4H7zm4 0v-8h2v8h-2zm4 0v-6h2v6h-2z" />
@@ -640,7 +637,7 @@ export default function NewsAdminPage() {
                         <span className="whitespace-nowrap font-bold text-[#1d2327] text-[11px] min-[1500px]:text-[13px]">{item.views || 0} leituras</span>
                       </div>
                     </td>
-                    <td className="p-3 md:pl-2 min-[1500px]:pl-3 pr-5 align-top text-left max-md:hidden">
+                    <td className="p-3 pl-2 min-[1500px]:pl-3 pr-5 align-top text-left">
                       {(() => {
                         const checks = seoChecks(item);
                         const ok = checks.filter((c) => c.ok).length;
@@ -663,9 +660,10 @@ export default function NewsAdminPage() {
                   </tr>
 
                   {quickEditId === item.id && (
-                    <tr className="bg-[#f6f7f7] border-b border-[#ccd0d4] max-md:block">
-                      <td colSpan={6} className="p-6 max-md:block max-md:p-3">
-                        <div className="w-full">
+                    <tr className="bg-[#f6f7f7] border-b border-[#ccd0d4]">
+                      <td colSpan={6} className="p-6 max-md:p-3">
+                        {/* No telemóvel o formulário fica à largura do ecrã, mesmo com a lista deslizada. */}
+                        <div className="w-full max-md:sticky max-md:left-3 max-md:w-[calc(100vw-3rem)]">
                           <h4 className="text-[13px] min-[1500px]:text-[14px] font-bold uppercase text-[#1d2327] mb-4">Edição Rápida</h4>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             <div className="space-y-4">

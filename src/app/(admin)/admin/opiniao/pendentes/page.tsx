@@ -78,8 +78,8 @@ export default function OpiniaoPendentesPage() {
           <thead>
             <tr className="bg-[#f6f7f7] text-left border-b border-[#ccd0d4]">
               <th className="p-4 font-normal">Artigo</th>
-              <th className="p-4 font-normal hidden md:table-cell">Autor</th>
-              <th className="p-4 font-normal hidden md:table-cell">Data</th>
+              <th className="p-4 font-normal">Autor</th>
+              <th className="p-4 font-normal">Data</th>
               <th className="p-4 text-right font-normal">Acções</th>
             </tr>
           </thead>
@@ -97,10 +97,9 @@ export default function OpiniaoPendentesPage() {
                 <tr key={n.id} className={`border-b border-[#f0f0f1] hover:bg-[#f6f7f7] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'}`}>
                   <td className="px-4 py-2">
                     <Link href={`/admin/noticias/editar/${n.id}`} className="text-[#047857] hover:underline">{n.title}</Link>
-                    <div className="mt-0.5 text-[12px] text-[#50575e] md:hidden">{n.author_name || '—'} · {new Date(n.date).toLocaleDateString('pt-PT')}</div>
                   </td>
-                  <td className="px-4 py-2 text-[#50575e] hidden md:table-cell">{n.author_name || '—'}</td>
-                  <td className="px-4 py-2 text-[#50575e] hidden md:table-cell">{new Date(n.date).toLocaleDateString('pt-PT')}</td>
+                  <td className="px-4 py-2 text-[#50575e]">{n.author_name || '—'}</td>
+                  <td className="px-4 py-2 text-[#50575e]">{new Date(n.date).toLocaleDateString('pt-PT')}</td>
                   <td className="px-4 py-2">
                     <div className="flex items-center justify-end gap-2">
                       <button disabled={busy === n.id} onClick={() => setStatus(n.id, 'published')} className={`${btn} bg-[#047857] text-white hover:bg-[#065f46]`}>

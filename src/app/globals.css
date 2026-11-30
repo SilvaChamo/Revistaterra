@@ -288,42 +288,37 @@ body {
 }
 
 /* Painel no telemóvel e tablet pequeno: tudo numa só coluna, cada item na sua linha.
-   - Tabelas de listas viram cartões: o cabeçalho esconde-se e cada célula mostra o nome da coluna (data-label,
-     posto por AdminShell a partir do <thead>).
+   - Listas (tabelas com <thead>) ficam como no computador e deslizam para os lados.
    - Tabelas de formulário (nome | campo) ficam com o nome por cima do campo.
-   - Campos com largura máxima fixa passam a ocupar a largura toda.
-   A lista de notícias (.ec-cards) tem o seu próprio formato. */
+   - Campos com largura máxima fixa passam a ocupar a largura toda. */
 @media (max-width: 767px) {
-  .ec-admin table:not(.ec-cards),
-  .ec-admin table:not(.ec-cards) > tbody,
-  .ec-admin table:not(.ec-cards) > tbody > tr,
-  .ec-admin table:not(.ec-cards) > tbody > tr > td,
-  .ec-admin table:not(.ec-cards) > tbody > tr > th {
+  .ec-admin :has(> table > thead) { overflow-x: auto; }
+  /* Com 4 ou mais colunas, a lista tem a largura que tem no computador (as colunas e as linhas ficam iguais). */
+  .ec-admin table:has(> thead th:nth-child(4)) { min-width: 66.5rem; }
+  .ec-admin table:not(:has(> thead)),
+  .ec-admin table:not(:has(> thead)) > tbody,
+  .ec-admin table:not(:has(> thead)) > tbody > tr,
+  .ec-admin table:not(:has(> thead)) > tbody > tr > td,
+  .ec-admin table:not(:has(> thead)) > tbody > tr > th {
     display: block;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box;
   }
-  .ec-admin table:not(.ec-cards) > thead { display: none; }
-  .ec-admin table:not(.ec-cards) > tbody > tr {
+  .ec-admin table:not(:has(> thead)) > tbody > tr {
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid #ccd0d4;
     text-align: left !important;
   }
-  .ec-admin table:not(.ec-cards) > tbody > tr > td,
-  .ec-admin table:not(.ec-cards) > tbody > tr > th {
+  .ec-admin table:not(:has(> thead)) > tbody > tr > td,
+  .ec-admin table:not(:has(> thead)) > tbody > tr > th {
     padding: 0.25rem 0 !important;
     border: 0 !important;
     text-align: left !important;
     overflow-wrap: anywhere;
   }
-  .ec-admin table:not(.ec-cards) > tbody > tr > td[data-label]:not([data-label=""])::before {
-    content: attr(data-label) ': ';
-    font-weight: 700;
-    color: #646970;
-  }
-  .ec-admin table:not(.ec-cards) td .flex { flex-wrap: wrap; }
+  .ec-admin table:not(:has(> thead)) td .flex { flex-wrap: wrap; }
   /* Nenhuma página do painel fica mais larga que o ecrã (aguenta 320px). */
   .ec-admin main { overflow-x: hidden; }
   .ec-admin main img, .ec-admin main video, .ec-admin main select { max-width: 100%; }

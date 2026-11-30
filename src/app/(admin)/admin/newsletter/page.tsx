@@ -377,25 +377,25 @@ export default function NewsletterPage() {
               </div>
             </div>
             <div className="overflow-hidden rounded-lg border border-[#ccd0d4] bg-white">
-              <table className="ec-cards w-full border-collapse text-[13px] max-md:block">
-                <thead className="max-md:hidden">
+              <table className="w-full border-collapse text-[13px]">
+                <thead>
                   <tr className="border-b border-[#ccd0d4] bg-[#f6f7f7] text-left font-bold">
                     <th className="p-4">E-mail</th>
                     <th className="p-4">Subscrito em</th>
                     <th className="p-4 text-right">Acções</th>
                   </tr>
                 </thead>
-                <tbody className="max-md:block">
+                <tbody>
                   {visible.length === 0 ? (
-                    <tr className="max-md:block">
-                      <td colSpan={3} className="p-4 text-center text-[#50575e] max-md:block">Ainda não há subscritores.</td>
+                    <tr>
+                      <td colSpan={3} className="p-4 text-center text-[#50575e]">Ainda não há subscritores.</td>
                     </tr>
                   ) : (
                     visible.map((s, idx) => (
-                      <tr key={s.id} className={`group border-b border-[#f0f0f1] max-md:relative max-md:block max-md:px-3 max-md:py-0.5 ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'}`}>
-                        <td className="px-4 py-1.5 text-[#1d2327] group-hover:text-[#047857] max-md:block max-md:px-0 max-md:pb-2 max-md:pt-0 max-md:text-[12px] max-md:[overflow-wrap:anywhere] max-md:before:block max-md:before:font-bold max-md:before:leading-7 max-md:before:text-[#646970] max-md:before:content-['E-mail:']">{s.email}</td>
-                        <td className="px-4 py-1.5 text-[#50575e] group-hover:text-[#047857] max-md:hidden">{fmt(s.created_at)}</td>
-                        <td className="px-4 py-1.5 text-right max-md:absolute max-md:right-3 max-md:top-0.5 max-md:p-0">
+                      <tr key={s.id} className={`group border-b border-[#f0f0f1] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f9]'}`}>
+                        <td className="px-4 py-1.5 text-[#1d2327] group-hover:text-[#047857]">{s.email}</td>
+                        <td className="px-4 py-1.5 text-[#50575e] group-hover:text-[#047857]">{fmt(s.created_at)}</td>
+                        <td className="px-4 py-1.5 text-right">
                           {confirmDelete === s.id ? (
                             <span className="inline-flex items-center gap-2 text-[12px]">
                               Remover?
@@ -403,7 +403,7 @@ export default function NewsletterPage() {
                               <button onClick={() => setConfirmDelete(null)} className="rounded px-2 py-1 text-[#50575e] hover:text-[#047857]">Não</button>
                             </span>
                           ) : (
-                            <button onClick={() => setConfirmDelete(s.id)} aria-label={`Remover ${s.email}`} className="inline-flex h-9 w-9 items-center justify-center rounded text-red-600 hover:text-[#047857] max-md:h-7 max-md:w-7">
+                            <button onClick={() => setConfirmDelete(s.id)} aria-label={`Remover ${s.email}`} className="inline-flex h-9 w-9 items-center justify-center rounded text-red-600 hover:text-[#047857]">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}

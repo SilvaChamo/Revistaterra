@@ -165,7 +165,7 @@ export default function UsersAdminPage() {
 
       {/* Tabela */}
       <div className="bg-white border border-[#ccd0d4] rounded-[3px] overflow-x-auto">
-        <table className="w-full border-collapse text-[13px] md:whitespace-nowrap">
+        <table className="w-full border-collapse text-[13px] whitespace-nowrap">
           <thead>
             <tr className="bg-white text-left font-bold border-b border-[#ccd0d4] text-[#2c3338]">
               <th className="p-3 w-10 text-center"><input type="checkbox" /></th>
@@ -199,7 +199,7 @@ export default function UsersAdminPage() {
                           {user.username}
                         </Link>
                         {/* Hover actions (visible on row hover) */}
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] font-medium mt-1">
+                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-[11px] font-medium mt-1">
                           <Link href={`/admin/utilizadores/editar/${user.id}`} className="text-[#047857] hover:text-[#065f46]">Editar</Link>
                           <span className="text-gray-300">|</span>
                           <Link href={`/admin/utilizadores/ver/${user.id}`} className="text-[#047857] hover:text-[#065f46]">Ver</Link>
