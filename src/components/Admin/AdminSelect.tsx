@@ -26,11 +26,13 @@ function collect(children: ReactNode, out: Opt[] = []): Opt[] {
  * cantos rectos, mesma altura dos botões, abre para o lado em que fica todo visível no ecrã.
  * Usa-se como o `<select>`: `value`, `onChange(e)` com `e.target.value`, e `<option>` lá dentro.
  */
-export default function AdminSelect({ value, onChange, className = '', disabled, children, id, title, ...rest }: {
+export default function AdminSelect({ value, onChange, className = '', disabled, compact, children, id, title, ...rest }: {
   value?: string | number;
   onChange?: (e: { target: { value: string } }) => void;
   className?: string;
   disabled?: boolean;
+  /** Linhas da lista um pouco mais baixas (para caixas apertadas). */
+  compact?: boolean;
   children?: ReactNode;
   id?: string;
   title?: string;
@@ -94,7 +96,7 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
                 type="button"
                 disabled={o.disabled}
                 onClick={() => { setOwn(o.value); onChange?.({ target: { value: o.value } }); setOpen(false); }}
-                className={`flex h-9 w-full items-center justify-between gap-3 px-3 text-left text-[13px] text-[#1d2327] hover:text-[#047857] disabled:opacity-50 ${o.value === chosen ? '!text-[#065f46]' : ''}`}
+                className={`flex ${compact ? 'h-[30px]' : 'h-9'} w-full items-center justify-between gap-3 px-3 text-left text-[13px] text-[#1d2327] hover:text-[#047857] disabled:opacity-50 ${o.value === chosen ? '!text-[#065f46]' : ''}`}
               >
                 <span className="whitespace-nowrap">{o.label}</span>
                 {o.value === chosen && <Check className="h-3.5 w-3.5 shrink-0" />}

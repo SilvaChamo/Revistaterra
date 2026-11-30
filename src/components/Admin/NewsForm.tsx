@@ -472,12 +472,6 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
               <div className="flex gap-2 mb-4">
                 <button
                   type="button"
-                  className="flex-1 px-1 py-2 text-[12px] whitespace-nowrap border border-[#047857] text-[#065f46] rounded-[4px] bg-[#f6f7f7] hover:bg-white font-medium transition-colors"
-                >
-                  Guardar Rascunho
-                </button>
-                <button
-                  type="button"
                   className="flex-1 px-1 py-2 text-[12px] border border-[#047857] text-[#065f46] rounded-[4px] bg-[#f6f7f7] hover:bg-white font-medium transition-colors"
                 >
                   Pré-visualizar
@@ -488,7 +482,7 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
                 <div className="flex items-center gap-2">
                   <Key className="w-4 h-4 shrink-0 text-gray-400" />
                   <span>Estado:</span>
-                  <AdminSelect aria-label="Estado" value={status} onChange={(e) => setFormData((prev) => ({ ...prev, estado: e.target.value }))} className="min-w-0 flex-1 h-8 !gap-1 px-1.5 text-[12px]">
+                  <AdminSelect aria-label="Estado" compact value={status} onChange={(e) => setFormData((prev) => ({ ...prev, estado: e.target.value }))} className="min-w-0 flex-1 h-8 !gap-1 px-1.5 text-[12px]">
                     {estados.map(([v, nome]) => <option key={v} value={v}>{nome}</option>)}
                   </AdminSelect>
                 </div>
