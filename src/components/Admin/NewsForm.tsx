@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, SITE_ID } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -15,6 +15,7 @@ import { DEFAULT_CATEGORIES } from '@/lib/site-categories';
 import type { Recorte } from '@/lib/news-extras';
 import { hasPermission } from '@/lib/permissions';
 import AdminSelect from '@/components/Admin/AdminSelect';
+import SocialNetworks, { SOCIAL_LABEL, isActive, type SocialNet, type SocialInfo, type MetricoolInfo } from '@/components/Admin/SocialNetworks';
 import {
   ImageIcon,
   Key,
@@ -23,7 +24,6 @@ import {
   ChevronUp,
   ArrowUp,
   ArrowDown,
-  Share2,
   Crop,
   RefreshCw,
   RotateCcw,
@@ -104,10 +104,7 @@ function CollapsibleHeader({ title, open, onToggle, onUp, onDown }: { title: str
 const CARD_ORDER = ['publish', 'social', 'categories', 'image'];
 const CARD_ORDER_KEY = 'ec-news-card-order';
 
-type SocialNet = 'facebook' | 'reels' | 'instagram' | 'linkedin';
-type SocialInfo = { network: SocialNet; enabled: boolean; configured: boolean; shared: boolean };
 type SocialResult = { network: SocialNet; status: 'ok' | 'erro' | 'ignorado' | 'ja'; message: string };
-const SOCIAL_LABEL: Record<SocialNet, string> = { facebook: 'Facebook (Página)', reels: 'Facebook Reels', instagram: 'Instagram', linkedin: 'LinkedIn (Página)' };
 
 interface NewsFormProps {
   initialData?: any;
@@ -305,25 +302,43 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
     setAddingCategory(false);
   };
 
-  // Redes sociais: só quem pode publicar as vê. Por defeito vão marcadas as redes activas que ainda não receberam esta notícia.
-  const [social, setSocial] = useState<SocialInfo[] | null>(null);
-  const [socialPick, setSocialPick] = useState<SocialNet[]>([]);
+  // Redes sociais: só quem pode publicar as vê. Todas as activas vão marcadas, salvo as que já receberam esta notícia ou se desmarcarem.
+  const [social, setSocial] = useState<{ networks: SocialInfo[]; metricool: MetricoolInfo } | null>(null);
+  const [socialSkip, setSocialSkip] = useState<SocialNet[]>([]);
+  const [activating, setActivating] = useState<SocialNet | null>(null);
   const newsId = isEdit ? (initialData?.id as string | undefined) : undefined;
-  useEffect(() => {
+  const loadSocial = useCallback(async (fresh = false) => {
     if (isEdit && !newsId) return;
-    let vivo = true;
-    fetch(`/api/admin/news/share${newsId ? `?id=${encodeURIComponent(newsId)}` : ''}`, { credentials: 'include', cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => {
-        if (!vivo || !d || !Array.isArray(d.networks)) return;
-        const list = d.networks as SocialInfo[];
-        setSocial(list);
-        setSocialPick(list.filter((n) => n.enabled && n.configured && !n.shared).map((n) => n.network));
-      })
-      .catch(() => {});
-    return () => { vivo = false; };
+    try {
+      const query = new URLSearchParams({ ...(newsId ? { id: newsId } : {}), ...(fresh ? { fresh: '1' } : {}) });
+      const res = await fetch(`/api/admin/news/share?${query}`, { credentials: 'include', cache: 'no-store' });
+      const d = res.ok ? await res.json() : null;
+      if (d && Array.isArray(d.networks)) setSocial(d);
+    } catch { /* sem resposta: o card fica como estava */ }
   }, [isEdit, newsId]);
-  const toggleSocial = (n: SocialNet) => setSocialPick((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
+  useEffect(() => {
+    void loadSocial();
+    // Quem foi ligar uma rede a app.metricool.com vê-a assim que volta a este separador.
+    const back = () => { if (document.visibilityState === 'visible') void loadSocial(true); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [loadSocial]);
+  const socialPick = (social?.networks ?? []).filter((n) => isActive(n) && !n.shared && !socialSkip.includes(n.network)).map((n) => n.network);
+  const toggleSocial = (n: SocialNet) => setSocialSkip((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
+  const activateSocial = async (n: SocialNet) => {
+    setActivating(n);
+    try {
+      const res = await fetch('/api/admin/redes-sociais', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [n]: true }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Erro ao activar a rede.');
+      setSocialSkip((p) => p.filter((x) => x !== n));
+      await loadSocial();
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setActivating(null);
+    }
+  };
 
   // Posição dos cards da barra lateral: fica guardada neste navegador.
   const [cardOrder, setCardOrder] = useState<string[]>(CARD_ORDER);
@@ -539,29 +554,15 @@ export default function NewsForm({ initialData, isEdit = false }: NewsFormProps)
             <div style={cardPosition('social')} className="bg-white border border-[#ccd0d4] rounded-[8px] overflow-hidden shadow-sm">
               <CollapsibleHeader title="Redes sociais" open={!collapsed.social} onToggle={() => toggleCard('social')} onUp={moveCard('social', -1)} onDown={moveCard('social', 1)} />
               <div className={`p-3 space-y-2 text-[13px] ${collapsed.social ? 'hidden' : ''}`}>
-                {social.map((n) => {
-                  const off = !n.configured || !n.enabled || n.shared;
-                  const why = n.shared ? 'já partilhada' : !n.configured ? 'sem chaves configuradas' : !n.enabled ? 'desligada nas definições' : '';
-                  return (
-                    <label key={n.network} className={`flex items-start gap-2 ${off ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 rounded border-[#8c8f94] text-[#047857] focus:ring-[#047857]"
-                        disabled={off}
-                        checked={!off && socialPick.includes(n.network)}
-                        onChange={() => toggleSocial(n.network)}
-                      />
-                      <span className="text-[#2c3338]">
-                        {SOCIAL_LABEL[n.network]}
-                        {why && <span className="block text-[12px] text-[#646970]">{why}</span>}
-                      </span>
-                    </label>
-                  );
-                })}
-                <p className="flex items-start gap-1.5 border-t border-[#f0f0f1] pt-2 text-[12px] text-[#646970]">
-                  <Share2 className="mt-px h-3.5 w-3.5 shrink-0" />
-                  Ao publicar, a notícia segue para as redes marcadas. Uma falha numa rede nunca impede a publicação no site.
-                </p>
+                <SocialNetworks
+                  networks={social.networks}
+                  metricool={social.metricool}
+                  picked={socialPick}
+                  onToggle={toggleSocial}
+                  onActivate={activateSocial}
+                  busy={activating}
+                  canConfigure={hasPermission(authUser?.role ?? '', 'editar_definicoes')}
+                />
               </div>
             </div>
           )}

@@ -5,7 +5,7 @@ import { CheckCircle2, ChevronDown, CircleAlert, CircleSlash, ExternalLink, Plus
 import Spinner from '@/components/Common/Spinner';
 
 type Share = 'facebook' | 'reels' | 'instagram' | 'linkedin';
-type KeyName = 'metaPageId' | 'metaPageToken' | 'metaIgId' | 'linkedinOrgId' | 'linkedinToken';
+type KeyName = 'metaPageId' | 'metaPageToken' | 'metaIgId' | 'linkedinOrgId' | 'linkedinToken' | 'metricoolToken' | 'metricoolUserId' | 'metricoolBlogId';
 type KeyState = 'painel' | 'servidor' | 'em-falta';
 type Conn = { network: 'facebook' | 'instagram' | 'linkedin'; state: 'ligado' | 'erro' | 'sem-chaves'; detail: string };
 type Custom = { id: string; name: string; url: string };
@@ -15,6 +15,7 @@ type Data = {
   configured: Record<Share, boolean>;
   keys: Record<KeyName, KeyState>;
   connection: Conn[] | null;
+  metricool: { configured: boolean; networks: string[]; error: string | null };
 };
 
 type Campo = { id: string; label: string; ajuda?: string; tipo: 'perfil' | 'chave'; segredo?: boolean };
@@ -47,6 +48,25 @@ function Desliza({ open, children }: { open: boolean; children: React.ReactNode 
 }
 
 const CARTOES: Cartao[] = [
+  {
+    id: 'metricool', nome: 'Metricool', exemplo: '',
+    texto: 'As redes que ligar em app.metricool.com passam a receber as notícias publicadas, sem mais configurações.',
+    guia: {
+      titulo: 'Como ligar a Metricool',
+      links: [{ texto: 'Abrir app.metricool.com', href: 'https://app.metricool.com' }],
+      passos: [
+        'Entre em app.metricool.com, abra a marca da Revista Terra e ligue as redes sociais.',
+        'Abra as definições da conta, no separador API, e copie o token de acesso (a API só existe nos planos Advanced e Custom).',
+        'Os números userId e blogId aparecem no endereço da página quando a marca está aberta.',
+        'Cole os três valores nos campos abaixo e carregue em Guardar. Só é preciso fazer isto uma vez: as redes ligadas depois aparecem sozinhas.',
+      ],
+    },
+    campos: [
+      { id: 'metricoolUserId', label: 'userId', tipo: 'chave' },
+      { id: 'metricoolBlogId', label: 'blogId (marca)', tipo: 'chave' },
+      { id: 'metricoolToken', label: 'Token de acesso', tipo: 'chave', segredo: true },
+    ],
+  },
   {
     id: 'facebook', nome: 'Facebook (Página)', partilha: 'facebook', liga: 'facebook', exemplo: 'https://www.facebook.com/revistaterra',
     texto: 'Publica na Página da Revista Terra a foto da notícia com o título, o resumo e o link.',
@@ -153,8 +173,8 @@ export default function RedesSociaisPage() {
 
   // Guia de activação: aberto por defeito enquanto a rede não está ligada; depois, o que o utilizador escolher.
   const [guias, setGuias] = useState<Record<string, boolean>>({});
-  const guiaAberto = (c: Cartao) => guias[c.id] ?? (c.partilha ? !data?.configured[c.partilha] : false);
-  const ligado = (c: Cartao) => (c.partilha ? !!data?.settings[c.partilha] : !!extras[c.id]);
+  const guiaAberto = (c: Cartao) => guias[c.id] ?? (c.partilha ? !data?.configured[c.partilha] : c.id === 'metricool' && !data?.metricool.configured);
+  const ligado = (c: Cartao) => (c.partilha ? !!data?.settings[c.partilha] : extras[c.id] ?? (c.id === 'metricool' && !!data?.metricool.configured));
 
   const guardar = async (c: Cartao, opts: { limpar?: boolean } = {}) => {
     setBusy(c.id);
@@ -222,6 +242,13 @@ export default function RedesSociaisPage() {
   }
 
   const estadoLigacao = (c: Cartao) => {
+    if (c.id === 'metricool') {
+      const m = data.metricool;
+      if (!m.configured) return <><CircleSlash className="mt-px h-3.5 w-3.5 shrink-0 text-[#646970]" /><span className="text-[#646970]">Sem ligação: faltam os três dados abaixo.</span></>;
+      if (m.error) return <><CircleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-[#d63638]" /><span className="text-[#d63638]">Erro na ligação: {m.error}</span></>;
+      const redes = m.networks.map((n) => CARTOES.find((x) => x.partilha === n)?.nome ?? ({ twitter: 'X (Twitter)', threads: 'Threads', bluesky: 'Bluesky' } as Record<string, string>)[n]);
+      return <><CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-[#047857]" /><span className="text-[#065f46]">{redes.length ? `Ligado. Redes: ${redes.join(', ')}.` : 'Ligado, ainda sem redes: ligue-as em app.metricool.com.'}</span></>;
+    }
     if (!c.partilha) return null;
     const conn = c.liga ? data.connection?.find((x) => x.network === c.liga) : undefined;
     if (!data.configured[c.partilha]) return <><CircleSlash className="mt-px h-3.5 w-3.5 shrink-0 text-[#646970]" /><span className="text-[#646970]">Sem ligação: faltam os dados de ligação.</span></>;
@@ -270,7 +297,7 @@ export default function RedesSociaisPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold text-[#1d2327]">{c.nome}</p>
                   <p className="mt-0.5 text-[13px] leading-5 text-[#50575e]">{c.texto}</p>
-                  {c.partilha && <Desliza open={on}><p className="mt-1.5 flex items-start gap-1.5 text-[12px]">{estadoLigacao(c)}</p></Desliza>}
+                  {(c.partilha || c.id === 'metricool') && <Desliza open={on}><p className="mt-1.5 flex items-start gap-1.5 text-[12px]">{estadoLigacao(c)}</p></Desliza>}
                 </div>
               </div>
 
