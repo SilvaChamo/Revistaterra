@@ -31,7 +31,7 @@ function buildSet(id: string, label: string, ordered: Card[]): RecentSet {
 }
 
 export const metadata = {
-  title: 'Revista Terra — A Voz do Agro e Ambiente (proposta de layout)',
+  title: 'Revista Terra — A Voz do Agro e Ambiente',
   description: 'Proposta de redesenho da Revista Terra',
   robots: { index: false, follow: false },
 };
