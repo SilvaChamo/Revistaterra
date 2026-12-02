@@ -5,7 +5,7 @@ import { requireAuth } from '@/lib/api-guard';
 import { hasPermission } from '@/lib/permissions';
 import { restoredStatus, storedStatus } from '@/lib/news-status';
 import { alterarLinha, lerLinha } from '@/lib/assinaturas';
-import { EXTRAS_SLUG, lembrarEstados, type NewsExtras } from '@/lib/news-extras';
+import { EXTRAS_SLUG, lembrarEstados, lembrarPublicacao, type NewsExtras } from '@/lib/news-extras';
 import { shareEverywhere } from '@/lib/noticias-email';
 
 export const maxDuration = 60; // publicar nas Pendentes pode esperar pelas redes sociais
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     }
 
     const key = status.toLowerCase();
-    const { data: rows, error: readError } = await supabaseAdmin.from('news').select('id,status,summary').eq('site_id', SITE_ID).in('id', targetIds);
+    const { data: rows, error: readError } = await supabaseAdmin.from('news').select('id,status,summary,slug').eq('site_id', SITE_ID).in('id', targetIds);
     if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
     // Um rascunho pode não ter descrição, mas não vai para o ar sem ela.
     if (key === 'published' && (rows ?? []).some((r) => String(r.status).toLowerCase() === 'draft' && !String(r.summary ?? '').trim())) {
@@ -84,6 +84,11 @@ export async function POST(req: NextRequest) {
 
     if (key === 'restore') {
       await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => lembrarEstados(c, targetIds.map((id): [string, null] => [id, null]))).catch(() => {});
+    }
+    // O que estava por publicar entra agora na fila da newsletter, mesmo escrito há dias.
+    if (key === 'published') {
+      const novas = (rows ?? []).filter((r) => ['pending', 'draft'].includes(String(r.status).toLowerCase())).map((r) => String(r.slug));
+      if (novas.length) await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => lembrarPublicacao(c, novas, new Date().toISOString())).catch((e) => console.error('[newsletter] hora de publicação:', e));
     }
     refreshSite(); // publicar, despublicar ou arquivar reflecte-se logo no site público
     // Só o botão «Publicar» das Pendentes pede a partilha, e uma notícia de cada vez, na primeira publicação.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { applyExtras, recorteValido, comDestaque, lembrarEstados } = await import('../src/lib/news-extras.ts');
+const { applyExtras, recorteValido, comDestaque, lembrarEstados, lembrarPublicacao, horaNaFila } = await import('../src/lib/news-extras.ts');
 
 const rect = { x: 10, y: 0, width: 200, height: 100 };
 
@@ -34,4 +34,11 @@ test('o estado de antes do lixo guarda-se e esquece-se depois de restaurar', () 
   const guardado = lembrarEstados({ semDestaque: ['a'] }, [['n1', 'pending'], ['n2', 'Draft']]);
   assert.deepEqual(guardado, { semDestaque: ['a'], antesDoLixo: { n1: 'pending', n2: 'Draft' } });
   assert.deepEqual(lembrarEstados(guardado, [['n1', null]]).antesDoLixo, { n2: 'Draft' });
+});
+
+test('uma pendente aprovada conta para a newsletter pela hora da publicação, e só da primeira vez', () => {
+  const um = lembrarPublicacao(null, ['a'], '2026-12-02T10:00:00Z');
+  assert.equal(lembrarPublicacao(um, ['a'], '2026-12-05T10:00:00Z').publicadaEm.a, '2026-12-02T10:00:00Z');
+  assert.equal(horaNaFila('2026-11-28T08:00:00Z', um.publicadaEm.a), Date.parse('2026-12-02T10:00:00Z'));
+  assert.equal(horaNaFila('2026-11-28T08:00:00Z'), Date.parse('2026-11-28T08:00:00Z'));
 });

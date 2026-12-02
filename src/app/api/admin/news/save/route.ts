@@ -11,7 +11,7 @@ import { displayNameOf } from '@/lib/display-name';
 import { checkNewsText } from '@/lib/news-limits';
 import { newsStatus } from '@/lib/news-status';
 import { alterarLinha } from '@/lib/assinaturas';
-import { applyExtras, recorteValido, EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
+import { applyExtras, lembrarPublicacao, recorteValido, EXTRAS_SLUG, type NewsExtras } from '@/lib/news-extras';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -90,6 +90,12 @@ async function saveExtras(id: unknown, change: Parameters<typeof applyExtras>[2]
     console.error('Error saving news extras:', e);
     return 'A notícia foi guardada, mas as opções de destaque e da foto não ficaram registadas. Grave de novo.';
   }
+}
+
+/** Hora em que a notícia foi para o ar, para entrar na newsletter mesmo escrita antes. Uma falha aqui não impede a publicação. */
+async function marcarPublicada(slug: unknown) {
+  if (!slug) return;
+  await alterarLinha<NewsExtras>(EXTRAS_SLUG, (c) => lembrarPublicacao(c, [String(slug)], new Date().toISOString())).catch((e) => console.error('[newsletter] hora de publicação:', e));
 }
 
 /** Faz a home, as categorias e a página de leitura mostrarem logo a notícia nova/editada. */
@@ -205,6 +211,7 @@ export async function POST(request: Request) {
 
       if (error) throw error;
       const extrasWarning = updateData?.length ? await saveExtras(id, extras) : undefined;
+      if (updateData?.length && state.status === 'published' && ['pending', 'draft'].includes(String(current?.status).toLowerCase())) await marcarPublicada(updateData[0].slug);
       refreshPublicPages();
       return NextResponse.json({ success: true, data: updateData, warning: warning || extrasWarning });
     } else {
@@ -230,6 +237,7 @@ export async function POST(request: Request) {
 
       if (error) throw error;
       const extrasWarning = await saveExtras(insertData?.[0]?.id, extras);
+      if (state.status === 'published') await marcarPublicada(insertData?.[0]?.slug);
       refreshPublicPages();
       return NextResponse.json({ success: true, data: insertData, warning: warning || extrasWarning });
     }
