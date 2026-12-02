@@ -6,7 +6,7 @@ import { GREEN } from '@/lib/terra';
 import { loadPlanos } from '@/lib/assinaturas';
 import { precoEmTexto } from '@/lib/assinaturas-types';
 
-export const metadata = { title: 'Planos — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Planos — Revista Terra' };
 export const revalidate = 30;
 
 type Cartao = { id: string; nome: string; para?: string; preco: string; destaque?: boolean; itens: string[]; acao: string; href?: string };

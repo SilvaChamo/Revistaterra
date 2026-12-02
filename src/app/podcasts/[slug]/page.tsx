@@ -16,7 +16,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const p = find((await params).slug);
-  return { title: p ? `${p.title} — Podcasts — Revista Terra` : 'Podcast — Revista Terra', description: p?.excerpt, robots: { index: false, follow: false } };
+  return { title: p ? `${p.title} — Podcasts — Revista Terra` : 'Podcast — Revista Terra', description: p?.excerpt };
 }
 
 export default async function Podcast({ params }: { params: Promise<{ slug: string }> }) {

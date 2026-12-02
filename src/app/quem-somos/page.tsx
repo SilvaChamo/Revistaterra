@@ -3,7 +3,7 @@ import Sidebar from '@/components/Terra/Sidebar';
 import { PageTitle } from '@/components/Terra/Bits';
 import { GREEN } from '@/lib/terra';
 
-export const metadata = { title: 'Quem Somos — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Quem Somos — Revista Terra' };
 
 const valores = ['Integridade', 'Verdade', 'Transparência', 'Independência editorial', 'Rigor', 'Responsabilidade', 'Deontologia profissional'];
 const estatuto = [

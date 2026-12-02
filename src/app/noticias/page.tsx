@@ -4,7 +4,7 @@ import NewsGrid from '@/components/Terra/NewsGrid';
 import { PageTitle } from '@/components/Terra/Bits';
 import { loadCards } from '@/lib/terra-news';
 
-export const metadata = { title: 'Arquivo de notícias — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Arquivo de notícias — Revista Terra' };
 export const revalidate = 60;
 const PER = 12;
 

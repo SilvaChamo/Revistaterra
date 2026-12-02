@@ -5,7 +5,7 @@ import { PageTitle } from '@/components/Terra/Bits';
 import { GREEN } from '@/lib/terra';
 import { loadCategories } from '@/lib/terra-news';
 
-export const metadata = { title: 'Categorias — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Categorias — Revista Terra' };
 export const revalidate = 60;
 
 export default async function Categorias() {

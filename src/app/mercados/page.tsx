@@ -3,7 +3,7 @@ import Sidebar from '@/components/Terra/Sidebar';
 import { PageTitle } from '@/components/Terra/Bits';
 import { GREEN, terra } from '@/lib/terra';
 
-export const metadata = { title: 'Mercados — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Mercados — Revista Terra' };
 
 export default function Mercados() {
   return (

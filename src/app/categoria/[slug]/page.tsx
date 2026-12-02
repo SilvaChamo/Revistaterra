@@ -10,7 +10,7 @@ const PER = 12;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const c = (await loadCards()).find((x) => slugify(x.category) === slug);
-  return { title: `${c?.category ?? 'Categoria'} — Revista Terra`, robots: { index: false, follow: false } };
+  return { title: `${c?.category ?? 'Categoria'} — Revista Terra` };
 }
 
 export default async function Categoria({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ pagina?: string }> }) {

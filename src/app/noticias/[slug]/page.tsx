@@ -16,7 +16,7 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const p = await loadPost((await params).slug);
-  return { title: p ? `${p.title} — Revista Terra` : 'Notícia — Revista Terra', description: p?.summary, robots: { index: false, follow: false } };
+  return { title: p ? `${p.title} — Revista Terra` : 'Notícia — Revista Terra', description: p?.summary };
 }
 
 export default async function Artigo({ params }: { params: Promise<{ slug: string }> }) {

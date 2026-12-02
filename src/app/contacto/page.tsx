@@ -4,7 +4,7 @@ import { PageTitle } from '@/components/Terra/Bits';
 import ContactForm from '@/components/Terra/ContactForm';
 import { GREEN } from '@/lib/terra';
 
-export const metadata = { title: 'Contacto — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Contacto — Revista Terra' };
 
 const canais = [
   ['Redacção e correcções', 'Identifique o artigo, descreva a informação a rever e, quando possível, inclua fontes ou documentos de apoio.'],

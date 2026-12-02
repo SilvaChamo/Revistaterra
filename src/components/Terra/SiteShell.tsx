@@ -75,7 +75,7 @@ export default async function SiteShell({ children, trail }: { children: React.R
             <span className="mt-2 inline-block bg-white/10 px-3 py-1 text-[10px] font-bold uppercase">Brevemente</span>
           </div>
         </div>
-        <div className="border-t border-white/10 px-6 py-4 text-center text-[11px] text-white/60">© 2026 Revista Terra. Todos os direitos reservados. · Proposta de redesign</div>
+        <div className="border-t border-white/10 px-6 py-4 text-center text-[11px] text-white/60">© 2026 Revista Terra. Todos os direitos reservados.</div>
       </footer>
     </div>
     </SocialProvider>

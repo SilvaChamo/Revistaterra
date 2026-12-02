@@ -4,7 +4,7 @@ import { PageTitle } from '@/components/Terra/Bits';
 import { GREEN } from '@/lib/terra';
 import { loadIcm } from '@/lib/icm';
 
-export const metadata = { title: 'Cotações — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Cotações — Revista Terra' };
 
 export const dynamic = 'force-dynamic';
 

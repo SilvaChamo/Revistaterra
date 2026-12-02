@@ -6,7 +6,7 @@ import { PageTitle } from '@/components/Terra/Bits';
 import { terra } from '@/lib/terra';
 import { loadVideos } from '@/lib/youtube-videos';
 
-export const metadata = { title: 'Podcasts — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Podcasts — Revista Terra' };
 
 export default async function Podcasts() {
   const videos = await loadVideos();

@@ -3,7 +3,7 @@ import Sidebar from '@/components/Terra/Sidebar';
 import Newsletter from '@/components/Terra/Newsletter';
 import { PageTitle, Widget } from '@/components/Terra/Bits';
 
-export const metadata = { title: 'Newsletter — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Newsletter — Revista Terra' };
 
 export default function NewsletterPage() {
   return (

@@ -5,7 +5,7 @@ import { PageTitle, Widget } from '@/components/Terra/Bits';
 import RadioGrelha from '@/components/Terra/RadioGrelha';
 import { loadRadioSlots } from '@/lib/radio-schedule';
 
-export const metadata = { title: 'Rádio — Revista Terra', robots: { index: false, follow: false } };
+export const metadata = { title: 'Rádio — Revista Terra' };
 
 export default async function Radio() {
   const { slots } = await loadRadioSlots();

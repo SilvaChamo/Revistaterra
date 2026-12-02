@@ -6,7 +6,7 @@ import AdSpacesPopup from '@/components/Newsletter/AdSpacesPopup';
 import PageProtection from '@/components/Newsletter/PageProtection';
 import { loadAds } from '@/lib/newsletter-ads';
 
-export const metadata: Metadata = { title: 'Espaços de publicidade — Revista Terra', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Espaços de publicidade — Revista Terra' };
 
 /** Página do site com os espaços de publicidade: os da newsletter (por omissão) e, no botão do cabeçalho, os do site. */
 export default async function PublicidadePage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
